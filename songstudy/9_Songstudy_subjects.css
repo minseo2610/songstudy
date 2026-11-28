@@ -242,6 +242,7 @@
 .task-modal-body .form-guide { margin-top: var(--sp-2); font-size: var(--fs-xs); color: var(--text-sub); }
 
 .section-actions { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+#showDoneBtn:hover { background: transparent; color: var(--text-sub); }
 .group-empty {
   grid-column: 1 / -1; padding: var(--sp-8) var(--sp-6);
   border: 1.5px dashed var(--line-strong); border-radius: var(--r-lg);
