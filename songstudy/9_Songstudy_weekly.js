@@ -4,14 +4,33 @@
   const esc = MyUI.escapeHTML;
   const $ = (id) => document.getElementById(id);
   const els = {
-    app: $("weeklyApp"), loading: $("loading"), error: $("loadError"),
-    title: $("weekTitle"), month: $("weekMonth"), grid: $("weekGrid"),
-    calendar: $("calendarGrid"), calendarTitle: $("calendarTitle"), filters: $("subjectFilters"),
-    progress: $("weekProgress"), progressText: $("progressText"),
-    undated: $("undatedList"), undatedCount: $("undatedCount"),
-    dialog: $("taskDialog"), form: $("taskForm"), formTitle: $("taskDialogTitle"),
-    subject: $("taskSubject"), taskTitle: $("taskTitleInput"), due: $("taskDueDate"),
-    noDue: $("noDueDate"), formError: $("taskError"), customDue: $("customDueDate"), datePicker: $("dueDateCalendar"), datePickerGrid: $("datePickerGrid"), datePickerTitle: $("datePickerTitle"), datePickerToggle: document.querySelector(".date-picker-toggle"),
+    app: $("weeklyApp"),
+    loading: $("loading"),
+    error: $("loadError"),
+    title: $("weekTitle"),
+    month: $("weekMonth"),
+    grid: $("weekGrid"),
+    thisWeek: $("thisWeekBtn"),
+    calendar: $("calendarGrid"),
+    calendarTitle: $("calendarTitle"),
+    filters: $("subjectFilters"),
+    progress: $("weekProgress"),
+    progressText: $("progressText"),
+    undated: $("undatedList"),
+    undatedCount: $("undatedCount"),
+    dialog: $("taskDialog"),
+    form: $("taskForm"),
+    formTitle: $("taskDialogTitle"),
+    subject: $("taskSubject"),
+    taskTitle: $("taskTitleInput"),
+    due: $("taskDueDate"),
+    noDue: $("noDueDate"),
+    formError: $("taskError"),
+    customDue: $("customDueDate"),
+    datePicker: $("dueDateCalendar"),
+    datePickerGrid: $("datePickerGrid"),
+    datePickerTitle: $("datePickerTitle"),
+    datePickerToggle: document.querySelector(".date-picker-toggle"),
   };
   let editingId = null;
   let opener = null;
@@ -21,12 +40,17 @@
   let datePickerMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
   function readJSON(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-    catch { return fallback; }
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
   }
 
   function dateKey(date) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
   }
 
   function toDate(key) {
@@ -35,8 +59,8 @@
   }
 
   function validDate(key) {
-    try { Songstudy.getWeek(key); return typeof key === "string"; }
-    catch { return false; }
+    if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    return dateKey(toDate(key)) === key;
   }
 
   function renderDatePicker() {
@@ -51,7 +75,10 @@
       const date = new Date(start);
       date.setDate(date.getDate() + index);
       const key = dateKey(date);
-      const classes = ["date-picker-day", date.getMonth() !== month ? "is-other-month" : "", key === today ? "is-today" : "", key === selected ? "is-selected" : ""].join(" ");
+      let classes = "date-picker-day";
+      if (date.getMonth() !== month) classes += " is-other-month";
+      if (key === today) classes += " is-today";
+      if (key === selected) classes += " is-selected";
       return `<button class="${classes}" type="button" data-date-picker-value="${key}">${date.getDate()}</button>`;
     }).join("");
   }
@@ -70,17 +97,19 @@
   }
 
   const saved = readJSON(PREF_KEY, {});
-  const requested = new URLSearchParams(location.search).get("date");
-  const initialDate = validDate(requested) ? requested : validDate(saved?.date) ? saved.date : dateKey(new Date());
+  const initialDate = validDate(saved.date) ? saved.date : dateKey(new Date());
   const state = {
     date: initialDate,
     month: new Date(toDate(initialDate).getFullYear(), toDate(initialDate).getMonth(), 1),
-    subjectId: typeof saved?.subjectId === "string" ? saved.subjectId : "all",
+    subjectId: saved.subjectId || "all",
   };
 
   function savePreferences() {
-    try { localStorage.setItem(PREF_KEY, JSON.stringify({ date: state.date, subjectId: state.subjectId })); }
-    catch { MyUI.toast("보기 설정을 저장하지 못했어요."); }
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify({ date: state.date, subjectId: state.subjectId }));
+    } catch {
+      MyUI.toast("보기 설정을 저장하지 못했어요.");
+    }
   }
 
   function selectDate(key) {
@@ -96,8 +125,7 @@
 
   function paintSubjectColors(container) {
     container.querySelectorAll("[data-subject-color]").forEach((element) => {
-      const color = element.dataset.subjectColor;
-      if (/^#[0-9a-f]{6}$/i.test(color)) element.style.setProperty("--subject-color", color);
+      element.style.setProperty("--subject-color", element.dataset.subjectColor);
     });
   }
 
@@ -121,7 +149,6 @@
   function syncSelection() {
     els.grid.querySelectorAll("[data-planner-date]").forEach((day) => {
       const selected = day.dataset.plannerDate === selectedDay;
-      day.classList.toggle("is-selected", selected);
       day.querySelector("[data-select-day]").setAttribute("aria-expanded", selected);
       day.querySelector(".day-actions").hidden = !selected;
     });
@@ -187,8 +214,12 @@
       const date = new Date(start);
       date.setDate(date.getDate() + i);
       const key = dateKey(date);
-      const classes = ["calendar-date", key >= week.startDate && key <= week.endDate ? "is-week" : "", key === state.date ? "is-selected" : "", date.getMonth() !== month ? "is-other-month" : ""].join(" ");
-      return `<button class="${classes}" type="button" data-select-date="${key}" aria-label="${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일" aria-pressed="${key === state.date}" ${key === today ? 'aria-current="date"' : ""}>${date.getDate()}</button>`;
+      let classes = "calendar-date";
+      if (key >= week.startDate && key <= week.endDate) classes += " is-week";
+      if (date.getMonth() !== month) classes += " is-other-month";
+      const label = `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+      const current = key === today ? 'aria-current="date"' : "";
+      return `<button class="${classes}" type="button" data-select-date="${key}" aria-label="${label}" aria-pressed="${key === state.date}" ${current}>${date.getDate()}</button>`;
     }).join("");
   }
 
@@ -205,27 +236,42 @@
     els.month.textContent = `${start.getFullYear()}년 ${start.getMonth() + 1}월`;
     els.title.textContent = `${start.getMonth() + 1}월 ${start.getDate()}일 – ${end.getMonth() + 1}월 ${end.getDate()}일`;
     const today = dateKey(new Date());
-    const thisWeekButton = $("thisWeekBtn");
     const isThisWeek = today >= week.startDate && today <= week.endDate;
-    if (isThisWeek && document.activeElement === thisWeekButton) els.title.focus({ preventScroll: true });
-    thisWeekButton.disabled = isThisWeek;
+    if (isThisWeek && document.activeElement === els.thisWeek) els.title.focus({ preventScroll: true });
+    els.thisWeek.disabled = isThisWeek;
     els.progress.style.setProperty("--value", progress.percent / 100);
     els.progress.setAttribute("aria-valuenow", progress.percent);
     els.progress.setAttribute("aria-valuetext", `${progress.done}개 / ${progress.total}개 완료`);
     els.progressText.textContent = `(${progress.done}/${progress.total})`;
     const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
     const notes = readJSON(NOTE_KEY, {});
-    const note = typeof notes?.[week.startDate] === "string" ? notes[week.startDate] : "";
-    els.grid.innerHTML = week.days.map((day, i) => {
+    const note = typeof notes[week.startDate] === "string" ? notes[week.startDate] : "";
+    let gridHTML = "";
+    week.days.forEach((day, i) => {
       const tasks = day.tasks.filter(matchesSubject);
-      return `<section class="planner-day ${day.date === today ? "is-today" : ""} ${i > 4 ? "is-weekend" : ""}" data-planner-date="${day.date}" aria-label="${Songstudy.formatDate(day.date)}">
-        <header class="day-heading"><h3><button class="day-select" type="button" data-select-day="${day.date}" aria-label="${Songstudy.formatDate(day.date)} 선택" aria-expanded="false" aria-controls="day-actions-${day.date}"><span class="day-number num">${toDate(day.date).getDate()}</span><span class="day-name">${weekdays[i]}요일</span></button></h3><div class="day-heading-actions">${day.date === today ? '<span class="day-today">오늘</span>' : ""}<button class="icon-btn day-quick-add" type="button" data-add-date="${day.date}" aria-label="${Songstudy.formatDate(day.date)} 할 일 추가" title="할 일 추가">${MyUI.icon("plus")}</button></div></header>
-        <ul class="day-list">${tasks.length ? tasks.map(taskHTML).join("") : '<li class="day-empty"><span>마감 일정이 없어요.</span></li>'}</ul>
-        <div class="day-actions" id="day-actions-${day.date}" hidden><button class="day-add" type="button" data-add-date="${day.date}" aria-label="${Songstudy.formatDate(day.date)} 할 일 추가">${MyUI.icon("plus")}할 일 추가</button></div>
+      const dayLabel = Songstudy.formatDate(day.date);
+      const isToday = day.date === today;
+      const todayBadge = isToday ? '<span class="day-today">오늘</span>' : "";
+      const taskList = tasks.length ? tasks.map(taskHTML).join("") : '<li class="day-empty"><span>마감 일정이 없어요.</span></li>';
+      gridHTML += `<section class="planner-day ${isToday ? "is-today" : ""}" data-planner-date="${day.date}" aria-label="${dayLabel}">
+        <header class="day-heading"><h3><button class="day-select" type="button" data-select-day="${day.date}" aria-label="${dayLabel} 선택" aria-expanded="false" aria-controls="day-actions-${day.date}"><span class="day-number num">${toDate(day.date).getDate()}</span><span class="day-name">${weekdays[i]}요일</span></button></h3><div class="day-heading-actions">${todayBadge}<button class="icon-btn day-quick-add" type="button" data-add-date="${day.date}" aria-label="${dayLabel} 할 일 추가" title="할 일 추가">${MyUI.icon("plus")}</button></div></header>
+        <ul class="day-list">${taskList}</ul>
+        <div class="day-actions" id="day-actions-${day.date}" hidden><button class="day-add" type="button" data-add-date="${day.date}" aria-label="${dayLabel} 할 일 추가">${MyUI.icon("plus")}할 일 추가</button></div>
       </section>`;
-    }).join("") + `<section class="week-note" aria-labelledby="weekNoteTitle"><h3 id="weekNoteTitle">${MyUI.icon("pen")}이번 주 메모</h3><textarea id="weekNote" maxlength="500" aria-label="이번 주 메모" placeholder="중요한 내용을 여기 메모해주세요.">${esc(note)}</textarea></section>`;
+    });
+    gridHTML += `<section class="week-note" aria-labelledby="weekNoteTitle"><h3 id="weekNoteTitle">${MyUI.icon("pen")}이번 주 메모</h3><textarea id="weekNote" maxlength="500" aria-label="이번 주 메모" placeholder="중요한 내용을 여기 메모해주세요.">${esc(note)}</textarea></section>`;
+    els.grid.innerHTML = gridHTML;
+
     const filters = [{ id: "all", name: "전체 과목" }, ...subjects];
-    els.filters.innerHTML = filters.map((subject) => `<button class="subject-filter" type="button" data-filter-subject="${esc(subject.id)}" aria-pressed="${subject.id === state.subjectId}" ${subject.color ? `data-subject-color="${esc(subject.color)}"` : ""}><span class="${subject.id === "all" ? "all-subjects" : "subject-dot"}" aria-hidden="true"></span><span>${esc(subject.name)}</span><span class="filter-count num">${allWeekTasks.filter((task) => subject.id === "all" || task.subjectId === subject.id).length}</span></button>`).join("");
+    let filterHTML = "";
+    for (const subject of filters) {
+      const isAll = subject.id === "all";
+      const count = allWeekTasks.filter((task) => isAll || task.subjectId === subject.id).length;
+      const colorAttr = subject.color ? `data-subject-color="${esc(subject.color)}"` : "";
+      const marker = isAll ? "all-subjects" : "subject-dot";
+      filterHTML += `<button class="subject-filter" type="button" data-filter-subject="${esc(subject.id)}" aria-pressed="${subject.id === state.subjectId}" ${colorAttr}><span class="${marker}" aria-hidden="true"></span><span>${esc(subject.name)}</span><span class="filter-count num">${count}</span></button>`;
+    }
+    els.filters.innerHTML = filterHTML;
     const undated = Songstudy.getUnscheduledTasks().filter(matchesSubject);
     els.undatedCount.textContent = undated.length;
     els.undated.innerHTML = undated.length ? undated.map(taskHTML).join("") : '<li class="undated-empty">마감 미정인 할 일이 없어요.</li>';
@@ -257,7 +303,7 @@
     els.taskTitle.focus();
   }
 
-  $("thisWeekBtn").addEventListener("click", () => selectDate(dateKey(new Date())));
+  els.thisWeek.addEventListener("click", () => selectDate(dateKey(new Date())));
   els.app.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) {
@@ -267,13 +313,19 @@
       return;
     }
     if (button.dataset.weekShift) {
-      const next = toDate(state.date); next.setDate(next.getDate() + Number(button.dataset.weekShift)); selectDate(dateKey(next));
+      const next = toDate(state.date);
+      next.setDate(next.getDate() + Number(button.dataset.weekShift));
+      selectDate(dateKey(next));
     } else if (button.dataset.monthShift) {
       state.month = new Date(state.month.getFullYear(), state.month.getMonth() + Number(button.dataset.monthShift), 1);
       renderCalendar(Songstudy.getWeek(state.date));
     } else if (button.dataset.selectDate) selectDate(button.dataset.selectDate);
     else if (button.dataset.filterSubject) {
-      state.subjectId = button.dataset.filterSubject; selectedDay = null; selectedTaskId = null; savePreferences(); render();
+      state.subjectId = button.dataset.filterSubject;
+      selectedDay = null;
+      selectedTaskId = null;
+      savePreferences();
+      render();
       Array.from(els.filters.querySelectorAll("button")).find((item) => item.dataset.filterSubject === state.subjectId)?.focus();
     } else if (button.dataset.selectDay) selectDay(button.dataset.selectDay);
     else if (button.dataset.selectTask) selectTask(button.dataset.selectTask);
@@ -309,11 +361,14 @@
   });
   els.grid.addEventListener("input", (event) => {
     if (event.target.id !== "weekNote") return;
-    const notes = readJSON(NOTE_KEY, {});
-    const next = notes && typeof notes === "object" && !Array.isArray(notes) ? notes : {};
-    next[Songstudy.getWeek(state.date).startDate] = event.target.value;
-    try { localStorage.setItem(NOTE_KEY, JSON.stringify(next)); }
-    catch { MyUI.toast("메모를 저장하지 못했어요."); }
+    let notes = readJSON(NOTE_KEY, {});
+    if (typeof notes !== "object" || Array.isArray(notes)) notes = {};
+    notes[Songstudy.getWeek(state.date).startDate] = event.target.value;
+    try {
+      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+    } catch {
+      MyUI.toast("메모를 저장하지 못했어요.");
+    }
   });
   els.dialog.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => els.dialog.close()));
   els.dialog.addEventListener("close", focusPlanner);
@@ -334,10 +389,16 @@
     const subjectId = els.subject.value;
     const dueDate = els.noDue.checked ? "" : els.due.value;
     if (!title || title.length > 40) {
-      els.formError.textContent = "할 일은 1~40자로 입력해 주세요."; els.taskTitle.setAttribute("aria-invalid", "true"); els.taskTitle.focus(); return;
+      els.formError.textContent = "할 일은 1~40자로 입력해 주세요.";
+      els.taskTitle.setAttribute("aria-invalid", "true");
+      els.taskTitle.focus();
+      return;
     }
     if (!Songstudy.getSubject(subjectId)) { els.formError.textContent = "과목을 다시 선택해 주세요."; return; }
-    if (!els.noDue.checked && !validDate(dueDate)) { els.formError.textContent = "마감일을 입력하거나 마감 미정을 선택해 주세요."; els.due.focus(); return; }
+    if (!els.noDue.checked && !validDate(dueDate)) {
+      els.formError.textContent = "마감일을 입력하거나 마감 미정을 선택해 주세요.";
+      return;
+    }
     const tasks = Songstudy.getTasks();
     const existing = editingId ? tasks.find((task) => task.id === editingId) : null;
     if (editingId && !existing) { els.formError.textContent = "다른 화면에서 삭제된 할 일이에요. 창을 닫고 다시 확인해 주세요."; return; }
@@ -367,8 +428,12 @@
       ready = true;
       render();
       els.app.hidden = false;
-    } catch (error) { console.error(error); els.error.hidden = false; }
-    finally { els.loading.hidden = true; }
+    } catch (error) {
+      console.error(error);
+      els.error.hidden = false;
+    } finally {
+      els.loading.hidden = true;
+    }
   }
   $("retryBtn").addEventListener("click", init);
   init();

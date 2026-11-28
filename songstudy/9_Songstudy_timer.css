@@ -9,12 +9,11 @@
 .timer-select { position: relative; display: block; margin-left: calc(-1 * var(--sp-2)); }
 .timer-select select { appearance: none; padding-right: var(--sp-8); text-overflow: ellipsis; }
 .timer-select::after { content: ""; position: absolute; width: 7px; height: 7px; right: var(--sp-4); top: 17px; border-bottom: 1.5px solid var(--text-sub); border-right: 1.5px solid var(--text-sub); transform: rotate(45deg); pointer-events: none; }
-.timer-mode { display: inline-flex; gap: var(--sp-1); padding: var(--sp-1); margin-top: var(--sp-6); border: 1px solid var(--line); background: var(--pink-50); border-radius: var(--r-md); }
+.timer-mode { display: inline-flex; gap: var(--sp-1); padding: var(--sp-1); border: 1px solid var(--line); background: var(--pink-50); border-radius: var(--r-md); }
 .timer-mode button { min-height: 38px; padding: var(--sp-2) var(--sp-5); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-sub); font-size: var(--fs-sm); font-weight: 600; }
 .timer-mode button[aria-pressed="true"] { background: var(--pink-200); color: var(--text); }
 .timer-mode button:disabled { cursor: not-allowed; }
 .timer-controls-row { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: var(--sp-6); }
-.timer-controls-row .timer-mode { margin-top: 0; }
 .sound-control { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .sound-toggle { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--text); }
 .sound-toggle[aria-expanded="true"] { background: var(--pink-100); border-color: var(--pink-300); }
@@ -77,12 +76,10 @@
 .session-head { display: flex; gap: var(--sp-2); align-items: center; font-size: var(--fs-sm); }
 .session-head .subject-dot { width: 7px; height: 7px; border: 0; border-radius: 1px; }
 .session-head strong { margin-left: auto; font-size: var(--fs-sm); white-space: nowrap; }
-.session-task { display: flex; gap: var(--sp-1); margin-top: 0; line-height: 1.4; padding-left: calc(7px + var(--sp-2)); font-size: var(--fs-xs); color: var(--text-sub); overflow-wrap: anywhere; }
+.session-task { display: flex; gap: var(--sp-1); line-height: 1.4; padding-left: calc(7px + var(--sp-2)); font-size: var(--fs-xs); color: var(--text-sub); overflow-wrap: anywhere; }
 .session-task-mark { flex-shrink: 0; }
 .session-empty { min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); text-align: center; color: var(--text-sub); font-size: var(--fs-sm); line-height: 1.8; }
 .session-empty .icon { width: 32px; height: 32px; stroke: var(--line-strong); stroke-width: 1.5; }
-.timer-record-note { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-sub); }
-.timer-record-note .icon { width: 15px; height: 15px; fill: var(--pink-200); stroke: var(--pink-700); }
 @media (max-width: 1050px) { .timer-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-4); } .timer-paper { padding: var(--sp-6) var(--sp-5); } .timer-selection { grid-template-columns: minmax(0, 1fr); } .timer-clock-area { width: min(100%, 300px); } .today-duration { font-size: 1.5rem; } }
-@media (max-width: 760px) { .timer-layout { grid-template-columns: minmax(0, 1fr); } .timer-selection { grid-template-columns: repeat(2, minmax(0, 1fr)); } .timer-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .timer-record-note { grid-column: 1 / -1; } .timer-digits { font-size: 3rem; } .timer-clock-area { width: min(100%, 320px); } }
-@media (max-width: 480px) { .timer-selection, .timer-records { grid-template-columns: minmax(0, 1fr); } .timer-paper { padding: var(--sp-5) var(--sp-4); } .timer-controls-row { padding-right: 52px; } .sound-control { right: 0; } .timer-mode button { padding-right: var(--sp-3); padding-left: var(--sp-3); } .timer-actions { gap: var(--sp-2); } .timer-start { min-width: 135px; } .timer-actions .btn { padding: 0 var(--sp-3); } .focus-settings { gap: var(--sp-3); } }
+@media (max-width: 760px) { .timer-layout { grid-template-columns: minmax(0, 1fr); } .timer-selection { grid-template-columns: repeat(2, minmax(0, 1fr)); } .timer-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .timer-digits { font-size: 3rem; } .timer-clock-area { width: min(100%, 320px); } }
+@media (max-width: 480px) { .timer-selection, .timer-records { grid-template-columns: minmax(0, 1fr); } .timer-paper { padding: var(--sp-5) var(--sp-4); } .timer-controls-row { padding-right: 52px; } .timer-mode button { padding-right: var(--sp-3); padding-left: var(--sp-3); } .timer-actions { gap: var(--sp-2); } .timer-start { min-width: 135px; } .timer-actions .btn { padding: 0 var(--sp-3); } .focus-settings { gap: var(--sp-3); } }

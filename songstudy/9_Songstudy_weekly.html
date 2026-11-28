@@ -32,7 +32,7 @@
         <div id="weeklyApp" hidden>
           <section class="week-toolbar" aria-labelledby="weekTitle">
             <div class="week-heading">
-              <p class="planner-eyebrow" id="weekMonth"></p>
+              <p class="week-month" id="weekMonth"></p>
               <h2 class="week-title" id="weekTitle" tabindex="-1"></h2>
             </div>
             <div class="week-controls">
@@ -91,9 +91,9 @@
     <form id="taskForm" novalidate>
       <div class="modal-head"><h2 class="modal-title" id="taskDialogTitle">할 일 추가</h2><button class="icon-btn" type="button" data-close-dialog aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
       <div class="modal-body">
-        <div class="date-picker date-picker-enhanced" aria-label="분홍색 마감일 달력">
-          <input class="input date-picker-input" id="customDueDate" type="text" inputmode="none" autocomplete="off" placeholder="년-월-일" readonly aria-label="마감일 선택">
-          <button class="date-picker-toggle" type="button" aria-label="마감일 달력 열기" aria-expanded="false" aria-controls="dueDateCalendar">⌄</button>
+        <div class="date-picker date-picker-enhanced">
+          <input class="input date-picker-input" id="customDueDate" type="text" inputmode="none" autocomplete="off" placeholder="년-월-일" readonly aria-label="마감일 선택" aria-describedby="taskError">
+          <button class="date-picker-toggle" type="button" aria-label="마감일 달력 열기" aria-expanded="false" aria-controls="dueDateCalendar"></button>
           <div class="date-picker-popover" id="dueDateCalendar" role="dialog" aria-label="마감일 선택" hidden>
             <div class="date-picker-head"><button class="icon-btn" type="button" data-date-picker-shift="-1" aria-label="이전 달">‹</button><strong id="datePickerTitle"></strong><button class="icon-btn" type="button" data-date-picker-shift="1" aria-label="다음 달">›</button></div>
             <div class="date-picker-weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
@@ -103,7 +103,7 @@
         </div>
         <label class="field" for="taskSubject">과목 <span class="planner-select"><select class="select" id="taskSubject" name="subjectId" required></select></span></label>
         <label class="field" for="taskTitleInput">할 일 <input class="input" id="taskTitleInput" name="title" maxlength="40" placeholder="어떤 할 일을 추가할까요?" required aria-describedby="taskError"></label>
-        <label class="field" for="taskDueDate">마감일 <input class="input" id="taskDueDate" name="dueDate" type="date" aria-describedby="taskError"></label>
+        <input type="hidden" id="taskDueDate" name="dueDate">
         <label class="check-inline"><input type="checkbox" id="noDueDate">마감 미정</label>
         <p class="form-error" id="taskError" role="alert"></p>
       </div>
