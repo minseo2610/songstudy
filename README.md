@@ -13,5 +13,3 @@
 - [타이머](./mystudy/9_Songstudy_timer.html): 과목·할 일 선택, 스톱워치, 타이머(25분·50분·직접 설정), 일시정지·재개, 오늘의 학습 기록.
 
 프로젝트 루트를 제공하는 정적 HTTP 서버에서 두 HTML을 엽니다. 타이머는 실제 시각 차이로 경과 시간을 계산하며, 새로고침 뒤에도 진행 상태를 복원합니다. 학습 기록은 `myStudy.studySessions`, 측정 중 상태는 `myStudy.timerState`에 저장합니다. 오늘의 합계는 학습 종료일을 기준으로 계산합니다.
-
-공통 데이터와 타이머 시간 계산 검증: `node --test tests/common-data.test.cjs tests/timer.test.cjs`.
