@@ -112,7 +112,6 @@ const MyUI = (() => {
     }[ch]));
   }
 
-  // 홈과 같은 목록 디자인을 사용하면서 기존 select의 값과 change 이벤트를 유지합니다.
   const selectControls = new Map();
 
   function closeSelect(select, restoreFocus = false) {
