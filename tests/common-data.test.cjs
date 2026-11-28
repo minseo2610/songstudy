@@ -5,8 +5,9 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
-const seed = JSON.parse(fs.readFileSync(path.join(root, "common/00_mystudy_data.json"), "utf8"));
-const source = fs.readFileSync(path.join(root, "common/00_mystudy_store.js"), "utf8");
+const seed = JSON.parse(fs.readFileSync(path.join(root, "mystudy/9_Songstudy_data.json"), "utf8"));
+const commonSource = fs.readFileSync(path.join(root, "mystudy/9_Songstudy_common.js"), "utf8");
+const source = commonSource.slice(commonSource.indexOf("const MyStudy"));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function createStore({ values = new Map(), fetchSeed } = {}) {
@@ -15,7 +16,7 @@ function createStore({ values = new Map(), fetchSeed } = {}) {
     URL,
     console,
     document: {
-      currentScript: { src: "http://localhost:5500/common/00_mystudy_store.js" },
+      currentScript: { src: "http://localhost:5500/mystudy/9_Songstudy_common.js" },
       baseURI: "http://localhost:5500/another-folder/weekly.html",
     },
     localStorage: {
@@ -74,7 +75,7 @@ test("the seed matches all five subjects and seventeen user-provided tasks", () 
 test("nested pages fetch the canonical common JSON, with concurrent init coalesced", async () => {
   const { store, requests } = createStore();
   await Promise.all([store.init(), store.init(), store.init()]);
-  assert.deepEqual(requests, ["http://localhost:5500/common/00_mystudy_data.json"]);
+  assert.deepEqual(requests, ["http://localhost:5500/mystudy/9_Songstudy_data.json"]);
   assert.deepEqual(plain(store.getSubjects()), seed.subjects);
   assert.deepEqual(plain(store.getTasks()), seed.tasks);
   assert.equal(store.getTasksOf("subject-programming").length, 4);
@@ -190,9 +191,11 @@ test("failed initialization can retry and malformed seeds do not erase existing 
   assert.equal(invalid.values.size, 0);
 });
 
-test("both existing subject screens reference the moved shared module", () => {
-  for (const file of ["9_Songstudy_subjects.html", "9_Songstudy_subject.html"]) {
+test("every page loads the shared common script", () => {
+  const pages = fs.readdirSync(path.join(root, "mystudy")).filter((f) => f.endsWith(".html"));
+  for (const file of pages) {
     const html = fs.readFileSync(path.join(root, "mystudy", file), "utf8");
-    assert.match(html, /src="\.\.\/common\/00_mystudy_store\.js" defer/);
+    assert.match(html, /src="9_Songstudy_common\.js"/);
+    assert.doesNotMatch(html, /00_mystudy_store/);
   }
 });
