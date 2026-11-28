@@ -1,6 +1,6 @@
 @charset "UTF-8";
 .planner-loading { height: 460px; }
-.week-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-5); flex-wrap: wrap; padding: var(--sp-6) 0; }
+.week-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-5); flex-wrap: wrap; margin-top: calc(var(--sp-2) * -1); padding: 0 0 var(--sp-6); }
 .week-month { color: var(--text-sub); font-size: var(--fs-sm); font-weight: 600; }
 .week-title { margin-top: var(--sp-1); font-size: var(--fs-2xl); font-weight: 800; letter-spacing: 0; line-height: 1.4; }
 .week-controls { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
