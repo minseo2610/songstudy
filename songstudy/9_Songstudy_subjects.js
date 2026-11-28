@@ -53,10 +53,6 @@ function cardHTML(subject, tasks) {
     <li class="card subject-card" data-id="${esc(subject.id)}" style="--subject-color: ${esc(subject.color)}">
       <div class="subject-title">
         <h3 class="subject-name">${esc(subject.name)}</h3>
-        <span class="subject-tools">
-          <button class="icon-btn" type="button" data-action="edit" aria-label="${esc(subject.name)} 수정" title="수정">${icon("edit")}</button>
-          <button class="icon-btn" type="button" data-action="delete" aria-label="${esc(subject.name)} 삭제" title="삭제">${icon("trash")}</button>
-        </span>
       </div>
 
       <p class="subject-exam">
@@ -78,6 +74,10 @@ function cardHTML(subject, tasks) {
 
       <div class="subject-end">
         ${exam ? `<span class="${exam.dd.className}">${exam.dd.label}</span>` : ""}
+        <span class="subject-tools">
+          <button class="icon-btn" type="button" data-action="edit" aria-label="${esc(subject.name)} 수정" title="수정">${icon("edit")}</button>
+          <button class="icon-btn" type="button" data-action="delete" aria-label="${esc(subject.name)} 삭제" title="삭제">${icon("trash")}</button>
+        </span>
         <a class="icon-btn subject-more" href="${detailURL}" aria-label="${esc(subject.name)} 자세히 보기">${icon("chevron-right")}</a>
       </div>
 
