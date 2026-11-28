@@ -1,16 +1,3 @@
-/* Songtudy 홈 · 외부 라이브러리 없이 수업의 JavaScript로 구현합니다.
-   강의 9~10: 함수, 조건문, 배열·객체, Date, Math, setTimeout
-   강의 11~12: DOM 조회·생성, 속성 변경, addEventListener, 이벤트 위임
-   강의 13: 공통 Songstudy.init()의 Fetch·JSON, JSON.parse/stringify, localStorage
-
-   공통 데이터: songstudy.subjects / songstudy.tasks (기존 Songstudy API 사용)
-   홈 학습 기록: songstudy.studySessions.v1
-     [{ id, subjectId, subjectName, color, date: 'YYYY-MM-DD', durationMs }]
-   홈 타이머 상태: songstudy.home.timer.v1 / 완료 숨기기: songstudy.home.hideDone
-   통계 페이지에서도 같은 학습 기록 키를 읽으면 타이머 기록을 재사용할 수 있습니다.
-   새로고침·탭 이동 중에도 스톱워치는 계속 측정하고, 타이머는 설정한 종료 시각까지 진행합니다.
-   기존 파일은 수정하지 않고 이 페이지의 메뉴 링크만 DOM에서 연결합니다. */
-
 (function () {
   "use strict";
 
@@ -46,7 +33,7 @@
   }
 
   function writeJSON(key, value) {
-    // 저장 오류는 호출한 기능에서 처리해 '저장 완료'로 잘못 표시하지 않습니다.
+
     localStorage.setItem(key, JSON.stringify(value));
   }
 
@@ -67,12 +54,12 @@
   function showDate() {
     const now = new Date();
     $("todayDate").dateTime = dateKey(now);
-    // 큰 제목: 오늘 날짜 (예: 11월 26일 목요일)
+
     $("todayDate").textContent = (now.getMonth() + 1) + "월 " + now.getDate() + "일 " + days[now.getDay()] + "요일";
   }
 
   function subjectColor(color) {
-    // 과목 색만 공통 CSS가 허용한 사용자 정의 속성으로 전달합니다.
+
     return /^#[0-9a-f]{6}$/i.test(color) ? color : "var(--pink-500)";
   }
 
@@ -147,7 +134,7 @@
     if (to <= from) return;
     const records = sessions();
     const subject = Songstudy.getSubject(timer.subjectId);
-    // 자정을 넘긴 집중도 날짜별로 나누어 저장합니다.
+
     while (from < to) {
       const day = new Date(from);
       const nextDay = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
@@ -171,7 +158,7 @@
 
   function settleTimer() {
     if (!timer || !timer.running || timer.owner !== tabId) return;
-    // 여러 홈 탭에서 같은 시간을 중복 기록하지 않도록 마지막 조작 탭만 저장합니다.
+
     const shared = readJSON(KEYS.timer, null);
     if (validTimer(shared) && (shared.owner !== tabId || shared.id !== timer.id)) {
       timer = shared;
@@ -308,7 +295,7 @@
       const nextMinutes = timer.durationMinutes + difference;
       const nextRemaining = timer.remainingMs + difference * 60000;
       if (nextMinutes < MIN_FOCUS_MINUTES || nextMinutes > MAX_FOCUS_MINUTES || nextRemaining < 0) { renderTimer(); return; }
-      // 남은 시간과 전체 시간을 함께 바꾸어 이미 공부한 시간은 그대로 유지합니다.
+
       timer.durationMinutes = nextMinutes;
       timer.totalMs = nextMinutes * 60000;
       timer.remainingMs = nextRemaining;
@@ -346,7 +333,6 @@
     document.querySelector(".home-timer-card").classList.toggle("has-open-menu", !$("timerSubjectMenu").hidden || !$("timerTaskMenu").hidden);
   }
 
-  // 홈 타이머의 두 선택창은 통계 페이지 스타일을 쓰되 이름만 표시합니다.
   function timerPickerId(kind) { return kind === "subject" ? "timerSubject" : "timerTask"; }
 
   function renderTimerPickers() {
@@ -457,7 +443,7 @@
         if (previousDay !== dateKey(new Date())) { renderSubjects(); renderWeek(); }
       }
     } catch (error) { storageFailure(error); renderTimer(); }
-    // 강의의 setTimeout을 반복 호출하되, 남은 시간은 횟수가 아닌 종료 시각으로 계산합니다.
+
     tickId = window.setTimeout(tick, 1000);
   }
 
@@ -484,9 +470,9 @@
     const subjects = Songstudy.getSubjects();
     const tasks = Songstudy.getTasks();
     const hideDone = readJSON(KEYS.hideDone, false) === true;
-    $("toggleDone").setAttribute("aria-pressed", String(!hideDone)); // 켜짐 = 완료한 할 일 보임
+    $("toggleDone").setAttribute("aria-pressed", String(!hideDone));
     const progress = Songstudy.progress(tasks);
-    // 전체 할 일 진행: 글씨 + 막대
+
     $("taskSummary").innerHTML =
       '<span class="home-sum-text">완료 <b class="num">' + progress.done + '</b> / ' + progress.total + '개<small>남은 할 일 ' + progress.left + '개</small></span>' +
       '<span class="progress home-sum-bar" role="progressbar" aria-label="전체 할 일 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress.percent + '">' +
@@ -531,7 +517,7 @@
     $("weekCompletion").title = "이번 주 마감 할 일 " + completion.done + "/" + completion.total + "개 완료";
     $("reportMonth").textContent = new Date().getFullYear() + "년 " + (new Date().getMonth() + 1) + "월";
     const subjects = Songstudy.getSubjects();
-    // 삭제된 과목에서 쌓은 공부 시간도 월간 합계와 그래프에 남깁니다.
+
     monthly.forEach(function (record) {
       if (!subjects.some(function (subject) { return subject.id === record.subjectId; })) {
         subjects.push({ id: record.subjectId, name: (record.subjectName || "이전 과목") + " (삭제된 과목)", color: record.color || "" });
@@ -557,7 +543,7 @@
     $("thisWeek").disabled = today >= week.startDate && today <= week.endDate;
     $("weekGrid").innerHTML = week.days.map(function (day, index) {
       const isToday = day.date === today;
-      // 완료한 할 일은 날짜별 목록 아래에 모으고, 같은 상태끼리는 기존 순서를 유지합니다.
+
       const tasks = day.tasks.slice().sort(function (a, b) { return Number(a.done) - Number(b.done); });
       const exams = [];
       subjects.forEach(function (subject) {
@@ -580,7 +566,7 @@
   }
 
   function renderStudy() {
-    // 다시 그릴 때 체크한 항목의 키보드 초점과 목록 스크롤을 유지합니다.
+
     const activeId = document.activeElement ? document.activeElement.id : "";
     const scroll = $("subjectList").scrollTop;
     renderSubjects();
@@ -637,7 +623,7 @@
 
   function loadData() {
     $("retryLoad").disabled = true;
-    // 공통 모듈이 상대경로의 JSON을 fetch하고, 저장된 사용자 데이터가 있으면 보존합니다.
+
     Songstudy.init().then(function () {
       ready = true;
       $("loadError").hidden = true;

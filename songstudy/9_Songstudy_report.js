@@ -1,8 +1,3 @@
-/* Songtudy · 통계 리포트
-   수업 내용: Date·배열·객체·함수, DOM, addEventListener, JSON·Fetch·웹 스토리지.
-   공통 Songstudy.init()으로 과목 JSON을 불러옵니다. 별도 서버나 라이브러리는 쓰지 않습니다.
-   기존 홈 타이머와 9_Songstudy_timer.html의 기록을 읽기만 하며 원본 기록은 수정하지 않습니다.
-   추가로 학습한 SVG path의 원호로 도넛을 그립니다. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -95,7 +90,7 @@
   }
   function remember() {
     try { localStorage.setItem(KEYS.preferences, JSON.stringify({ date: anchor, period, subjectId: filterId })); }
-    catch { /* 저장할 수 없는 환경에서도 현재 조회는 유지합니다. */ }
+    catch {}
   }
 
   function readRecords() {
@@ -103,7 +98,6 @@
     const home = readJSON(KEYS.homeSessions, []);
     const rows = Array.isArray(home) ? home.filter((row) => row && typeof row.id === "string" && typeof row.subjectId === "string" && validDate(row.date) && row.date >= MIN_DATE && row.date <= today && Number.isFinite(row.durationMs) && row.durationMs > 0).map((row) => ({ ...row })) : [];
 
-    // 홈이 아직 저장하지 않은 경과 시간만 화면에 더합니다. 저장 키에는 쓰지 않습니다.
     const timer = readJSON(KEYS.homeTimer, null);
     if (timer?.version === 1 && timer.running === true && typeof timer.id === "string" && typeof timer.subjectId === "string" && [15, 25, 50].includes(timer.durationMinutes) && timer.totalMs === timer.durationMinutes * 60000 && Number.isFinite(timer.accountedAt) && Number.isFinite(timer.endAt) && timer.accountedAt > 0 && timer.endAt >= timer.accountedAt && timer.endAt - timer.accountedAt <= timer.totalMs) {
       let from = timer.accountedAt;
@@ -120,7 +114,6 @@
       }
     }
 
-    // 9_Songstudy_timer.html과 같은 기준: 기록하기를 누른 종료 날짜에 공부시간을 집계합니다.
     const sessions = readJSON(KEYS.timerSessions, []);
     if (Array.isArray(sessions)) sessions.forEach((row) => {
       if (!row || typeof row.id !== "string" || typeof row.subjectId !== "string" || !Number.isFinite(row.durationSeconds) || row.durationSeconds <= 0 || typeof row.endedAt !== "string" || Number.isNaN(Date.parse(row.endedAt))) return;
@@ -160,7 +153,6 @@
     $("periodTotal").title = exactDuration(sum);
     $("ratioEmpty").hidden = parts.length > 0;
 
-    // 마지막 과목까지 포함한 반올림 비율의 합이 정확히 100%가 되도록 배분합니다.
     const percentages = parts.map((subject) => sum ? subject.durationMs / sum * 100 : 0);
     const rounded = percentages.map(Math.floor);
     const remainders = percentages.map((value, index) => ({ index, value: value - rounded[index] })).sort((a, b) => b.value - a.value);
@@ -190,7 +182,7 @@
       const angle = fraction * Math.PI * 2 - Math.PI / 2;
       return `${120 + Math.cos(angle) * 94} ${120 + Math.sin(angle) * 94}`;
     };
-    // 원호 자체를 나누어 각 과목에 마우스가 정확히 반응하게 합니다.
+
     if (end - start >= .999999999) return `M 120 26 A 94 94 0 1 1 120 214 A 94 94 0 1 1 120 26 Z`;
     return `M ${point(start)} A 94 94 0 ${end - start > .5 ? 1 : 0} 1 ${point(end)}`;
   }
@@ -225,8 +217,7 @@
       const key = shiftDate(start, index);
       const parts = breakdown(calendarRecords(key));
       const sum = total(parts);
-      // 흰색을 포함한 총 5단계: 0시간 / 0~2시간 / 2~5시간 / 5~8시간 / 8시간 초과.
-      // 각 구간의 상한(2·5·8시간)은 해당 구간에 포함합니다.
+
       const hours = sum / 3600000;
       const level = !sum ? 0 : hours <= 2 ? 1 : hours <= 5 ? 2 : hours <= 8 ? 3 : 4;
       const inMonth = key.startsWith(month);
@@ -303,8 +294,7 @@
     const next = moveMonth(anchor, direction);
     chooseDate(next < MIN_DATE ? MIN_DATE : next > todayKey() ? todayKey() : next);
   }
-  // weekly의 날짜 선택창과 같은 일요일 시작·원형 날짜 버튼을 사용합니다.
-  // 아래 공부 기록 캘린더의 표시와 이벤트는 기존 구현을 그대로 둡니다.
+
   function renderDatePicker(focusDay = false) {
     const first = `${pickerMonth}-01`;
     const start = shiftDate(first, -parseDate(first).getDay());
@@ -374,7 +364,6 @@
     }
   }
 
-  // 보고서 안의 메뉴만 실제 파일로 연결합니다. 공통 파일은 수정하지 않습니다.
   document.querySelectorAll("[data-nav] .tab").forEach((tab, index) => {
     if (MyUI.PAGES[index]?.key === "home") tab.href = "9_Songstudy_home.html";
     if (MyUI.PAGES[index]?.key === "report") tab.href = "9_Songstudy_report.html";
@@ -394,7 +383,7 @@
   });
   ratioBody.addEventListener("focusin", updateDonutHighlight);
   ratioBody.addEventListener("focusout", () => {
-    // focusout 시점에는 이전 항목에 초점이 남아 있어 다음 프레임에 확인합니다.
+
     requestAnimationFrame(updateDonutHighlight);
   });
   document.querySelectorAll("[data-period]").forEach((button) => button.addEventListener("click", () => {
@@ -483,7 +472,7 @@
     chooseDate(button.dataset.date);
     $("calendarGrid").querySelector(`[data-date="${anchor}"]`)?.focus({ preventScroll: true });
   });
-  // 날짜 격자에서 방향키·Home·End로 이동할 수 있습니다.
+
   $("calendarGrid").addEventListener("keydown", (event) => {
     const button = event.target.closest("button[data-date]");
     if (!button) return;

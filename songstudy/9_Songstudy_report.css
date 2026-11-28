@@ -1,6 +1,5 @@
 @charset "UTF-8";
-/* 타이머·주간 플래너와 같은 공통 바탕, 종이 카드, 분홍 포인트를 사용합니다.
-   body와 window-frame의 배경은 공통 CSS의 값을 그대로 따릅니다. */
+
 .report-loading {
   height: 460px;
 }
@@ -87,7 +86,7 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
-/* 기준 날짜 선택창만 weekly의 날짜 선택 디자인을 재사용합니다. */
+
 .report-picker-control {
   position: relative;
 }
@@ -325,7 +324,7 @@
   font-size: var(--fs-xs);
   color: var(--text-sub);
 }
-/* 과목 선택 목록: 기준 날짜 캘린더와 같은 종이 바탕·분홍 테두리·그림자. */
+
 .report-calendar-filter {
   position: relative;
   width: 210px;

@@ -156,7 +156,7 @@ const MyUI = (() => {
     ["input", "change"].forEach((type) => input.addEventListener(type, () => syncDate(input)));
     input.form?.addEventListener("reset", () => setTimeout(() => syncDate(input)));
     input.addEventListener("click", () => {
-      try { input.showPicker(); } catch (err) {  }
+      try { input.showPicker(); } catch (err) {}
     });
     syncDate(input);
   }
