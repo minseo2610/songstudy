@@ -381,7 +381,6 @@
     if (shift) { datePickerMonth.setMonth(datePickerMonth.getMonth() + Number(shift.dataset.datePickerShift)); renderDatePicker(); return; }
     const day = event.target.closest("[data-date-picker-value]");
     if (day) { els.due.value = day.dataset.datePickerValue; els.customDue.value = els.due.value; closeDatePicker(); els.customDue.focus(); return; }
-    if (event.target.closest("[data-date-picker-today]")) { els.due.value = dateKey(new Date()); els.customDue.value = els.due.value; closeDatePicker(); els.customDue.focus(); }
   });
   document.addEventListener("click", (event) => { if (!event.target.closest(".date-picker-enhanced")) closeDatePicker(); });
   els.form.addEventListener("submit", (event) => {
