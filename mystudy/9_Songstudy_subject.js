@@ -188,7 +188,7 @@ function onScoreChange(e) {
   renderGrading(MyStudy.getSubject(subjectId));
   const again = els.scoreView.querySelector(`[data-score="${i}"]`);
   again?.focus();
-  // 저장됐다는 표시: 입력칸 옆에 잠깐 '✓ 저장됨', 화면 읽기 프로그램에도 알림
+
   const mark = document.createElement("span");
   mark.className = "score-saved";
   mark.setAttribute("aria-hidden", "true");
@@ -253,7 +253,6 @@ function prepCategoryOf(exam, subject) {
   return subject.categories.find((c) => c.id === exam.catId) || null;
 }
 
-// 시험별 준비 진행률. 준비할 일이 없어도 '준비 0/0' + 빈 회색 막대로 같은 줄 높이를 유지
 function examPrepHTML(exam, tasks, subject) {
   const cat = prepCategoryOf(exam, subject);
   const p = MyStudy.progress(cat ? tasks.filter((t) => t.category === cat.id) : []);
@@ -302,7 +301,6 @@ function showExamError(message, field) {
   }
 }
 
-// 지난 날짜는 'D+3' 대신 '3일 지남'으로
 function ddayOf(dateStr) {
   const dd = MyStudy.dday(dateStr);
   return dd.diff < 0 ? { ...dd, label: `${-dd.diff}일 지남`, className: "badge dday-past" } : dd;
@@ -544,13 +542,12 @@ function onCatSubmit(e) {
   MyUI.toast(`'${name}' 카테고리를 만들었어요.`);
 }
 
-// 할 일이 들어 있는 카테고리는 확인 창을 거친 뒤 삭제
 let confirmAction = null;
 function openConfirm(text, onOk, opener) {
   els.confirmText.textContent = text;
   confirmAction = onOk;
   els.confirmModal.showModal();
-  els.confirmModal.querySelector("[data-close]").focus(); // 위험한 동작이라 '취소'에 먼저 초점
+  els.confirmModal.querySelector("[data-close]").focus();
   els.confirmModal.onclose = () => { if (confirmAction && opener?.isConnected) opener.focus(); confirmAction = null; };
 }
 

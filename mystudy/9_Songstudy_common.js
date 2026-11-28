@@ -117,7 +117,7 @@ const MyUI = (() => {
     btn.hidden = !actionLabel;
     btn.onclick = null;
     if (actionLabel) {
-      // 되돌리기는 구부러진 뒤로 화살표와 함께
+
       btn.innerHTML = `${/되돌리기/.test(actionLabel) ? icon("undo") : ""}<span>${escapeHTML(actionLabel)}</span>`;
       btn.onclick = () => {
         hideToast();
@@ -126,7 +126,7 @@ const MyUI = (() => {
     }
 
     toastEl.classList.remove("is-show");
-    void toastEl.offsetWidth; // 연달아 떠도 다시 떠오르게
+    void toastEl.offsetWidth;
     toastEl.classList.add("is-show");
     toastDuration = actionLabel ? 9000 : 2500;
     startToastTimer();
