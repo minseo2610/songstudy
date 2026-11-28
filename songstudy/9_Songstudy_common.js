@@ -71,7 +71,6 @@ const MyUI = (() => {
   function renderFooter() {
     const footer = document.querySelector("[data-footer]");
     if (!footer) return;
-    // 각 페이지에 같은 서비스 소개와 팀 정보를 표시합니다.
     if (footer.dataset.footer !== "full") {
       footer.insertAdjacentHTML("afterbegin", "<p>Songtudy · 웹프로그래밍 기말 프로젝트 · 김규린 김민서 이예랑</p>");
       return;

@@ -269,7 +269,6 @@ a:hover { color: var(--text); text-decoration-thickness: 2px; }
   color: var(--text-sub);
   font-size: var(--fs-xs);
 }
-/* 각 페이지에서 공통으로 사용하는 풋터. */
 .site-footer--full {
   display: block;
   max-width: none;
