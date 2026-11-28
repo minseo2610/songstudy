@@ -1,4 +1,4 @@
-const SORT_KEY = "myStudy.subjectSort";
+const SORT_KEY = "songstudy.subjectSort";
 const { icon, escapeHTML: esc } = MyUI;
 
 const els = {
@@ -34,19 +34,19 @@ function sortSubjects(subjects, tasks) {
   if (mode === "name") {
     list.sort((a, b) => a.name.localeCompare(b.name, "ko"));
   } else if (mode === "left") {
-    const left = (s) => MyStudy.progress(tasks.filter((t) => t.subjectId === s.id)).left;
+    const left = (s) => Songstudy.progress(tasks.filter((t) => t.subjectId === s.id)).left;
     list.sort((a, b) => left(b) - left(a));
   } else {
 
-    const diff = (s) => MyStudy.nextExam(s)?.dd.diff ?? Infinity;
+    const diff = (s) => Songstudy.nextExam(s)?.dd.diff ?? Infinity;
     list.sort((a, b) => diff(a) - diff(b));
   }
   return list;
 }
 
 function cardHTML(subject, tasks) {
-  const p = MyStudy.progress(tasks.filter((t) => t.subjectId === subject.id));
-  const exam = MyStudy.nextExam(subject);
+  const p = Songstudy.progress(tasks.filter((t) => t.subjectId === subject.id));
+  const exam = Songstudy.nextExam(subject);
   const detailURL = `9_Songstudy_subject.html?id=${encodeURIComponent(subject.id)}`;
   const leftText = p.total === 0 ? "할 일 없음" : p.left === 0 ? "모두 완료" : `남은 할 일 ${p.left}개`;
 
@@ -62,7 +62,7 @@ function cardHTML(subject, tasks) {
 
       <p class="subject-exam">
         ${exam
-          ? `<strong>${esc(exam.name)}</strong><span>${MyStudy.formatDate(exam.date)}</span>`
+          ? `<strong>${esc(exam.name)}</strong><span>${Songstudy.formatDate(exam.date)}</span>`
           : `<span>예정된 시험 없음</span>`}
       </p>
 
@@ -87,7 +87,7 @@ function cardHTML(subject, tasks) {
 
 function renderExamList(subjects) {
   const upcoming = subjects
-    .flatMap((s) => s.exams.filter((e) => e.date).map((e) => ({ ...e, subject: s, dd: MyStudy.dday(e.date) })))
+    .flatMap((s) => s.exams.filter((e) => e.date).map((e) => ({ ...e, subject: s, dd: Songstudy.dday(e.date) })))
     .filter((e) => e.dd.diff >= 0)
     .sort((a, b) => a.dd.diff - b.dd.diff);
 
@@ -99,7 +99,7 @@ function renderExamList(subjects) {
           <span class="subject-dot" style="--subject-color: ${esc(e.subject.color)}"></span>
           <span class="exam-info">
             <span class="exam-title"><span class="exam-subject">${esc(e.subject.name)}</span><strong>${esc(e.name)}</strong></span>
-            <span class="exam-date">${MyStudy.formatDate(e.date)}</span>
+            <span class="exam-date">${Songstudy.formatDate(e.date)}</span>
           </span>
           <span class="${e.dd.className}">${e.dd.label}</span>
         </a>
@@ -108,8 +108,8 @@ function renderExamList(subjects) {
 }
 
 function render() {
-  const subjects = MyStudy.getSubjects();
-  const tasks = MyStudy.getTasks();
+  const subjects = Songstudy.getSubjects();
+  const tasks = Songstudy.getTasks();
 
   els.grid.innerHTML = sortSubjects(subjects, tasks).map((s) => cardHTML(s, tasks)).join("");
   els.grid.removeAttribute("aria-busy");
@@ -127,7 +127,7 @@ const EXAM_TYPES = ["중간고사", "기말고사"];
 let examSeq = 0;
 
 function renderColorPicker(selected) {
-  els.colorPicker.innerHTML = MyStudy.COLORS.map((c) => `
+  els.colorPicker.innerHTML = Songstudy.COLORS.map((c) => `
     <label class="swatch" title="${c.name}">
       <input type="radio" name="color" value="${c.hex}" ${c.hex === selected ? "checked" : ""}>
       <span style="--subject-color: ${c.hex}">${icon("check")}</span>
@@ -211,7 +211,7 @@ function showError(message, field, target = els.formError) {
 
 function openSubjectModal(subjectId = null) {
   editingId = subjectId;
-  const subject = subjectId ? MyStudy.getSubject(subjectId) : null;
+  const subject = subjectId ? Songstudy.getSubject(subjectId) : null;
 
   els.form.reset();
   showError("");
@@ -223,8 +223,8 @@ function openSubjectModal(subjectId = null) {
   updateCount(els.form.elements.name, els.nameCount);
   updateCount(els.form.elements.memo, els.memoCount);
 
-  const used = MyStudy.getSubjects().map((s) => s.color);
-  const firstFree = MyStudy.COLORS.find((c) => !used.includes(c.hex)) || MyStudy.COLORS[0];
+  const used = Songstudy.getSubjects().map((s) => s.color);
+  const firstFree = Songstudy.COLORS.find((c) => !used.includes(c.hex)) || Songstudy.COLORS[0];
   renderColorPicker(subject ? subject.color : firstFree.hex);
 
   (subject ? subject.exams : []).forEach((e) => addExamRow(e));
@@ -239,8 +239,8 @@ function saveSubject(event) {
   const nameInput = els.form.elements.name;
   const name = nameInput.value.trim();
   const memo = els.form.elements.memo.value.trim();
-  const color = els.form.querySelector('input[name="color"]:checked')?.value || MyStudy.COLORS[0].hex;
-  const subjects = MyStudy.getSubjects();
+  const color = els.form.querySelector('input[name="color"]:checked')?.value || Songstudy.COLORS[0].hex;
+  const subjects = Songstudy.getSubjects();
 
   if (!name) return showError("과목명을 입력해 주세요.", nameInput, els.nameError);
   if (subjects.some((s) => s.name === name && s.id !== editingId)) {
@@ -257,19 +257,19 @@ function saveSubject(event) {
     if (!examName) return showError("기타 시험명을 입력해 주세요.", otherField);
     if (!tbd && !dateField.value) return showError("시험일을 선택하거나 '날짜 미정'을 체크해 주세요.", dateField);
 
-    const prev = editingId && MyStudy.getSubject(editingId).exams.find((x) => x.id === block.dataset.examId);
-    const exam = { id: block.dataset.examId || MyStudy.uid("e"), name: examName, date: tbd ? "" : dateField.value };
+    const prev = editingId && Songstudy.getSubject(editingId).exams.find((x) => x.id === block.dataset.examId);
+    const exam = { id: block.dataset.examId || Songstudy.uid("e"), name: examName, date: tbd ? "" : dateField.value };
     if (prev && prev.catId !== undefined) exam.catId = prev.catId;
     exams.push(exam);
   }
 
   if (editingId) {
-    MyStudy.saveSubjects(subjects.map((s) => (s.id === editingId ? { ...s, name, color, memo, exams } : s)));
+    Songstudy.saveSubjects(subjects.map((s) => (s.id === editingId ? { ...s, name, color, memo, exams } : s)));
     MyUI.toast(`'${name}' 과목을 수정했어요.`);
   } else {
-    const id = MyStudy.uid("s");
+    const id = Songstudy.uid("s");
     subjects.push({ id, name, color, memo, exams });
-    MyStudy.saveSubjects(subjects);
+    Songstudy.saveSubjects(subjects);
 
     MyUI.toast(`'${name}' 과목을 추가했어요.`, {
       actionLabel: "자세히 입력",
@@ -291,16 +291,16 @@ function openConfirm({ title, text, okLabel, onOk }) {
 }
 
 function askDeleteSubject(subjectId) {
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   if (!subject) return;
-  const count = MyStudy.getTasksOf(subjectId).length;
+  const count = Songstudy.getTasksOf(subjectId).length;
   openConfirm({
     title: "정말 삭제하시겠어요?",
     text: `'${subject.name}' 과목과 할 일 ${count}개, 시험 ${subject.exams.length}개가 삭제돼요.`,
     okLabel: "삭제하기",
     onOk: () => {
-      MyStudy.saveSubjects(MyStudy.getSubjects().filter((s) => s.id !== subjectId));
-      MyStudy.saveTasks(MyStudy.getTasks().filter((t) => t.subjectId !== subjectId));
+      Songstudy.saveSubjects(Songstudy.getSubjects().filter((s) => s.id !== subjectId));
+      Songstudy.saveTasks(Songstudy.getTasks().filter((t) => t.subjectId !== subjectId));
       render();
       MyUI.toast(`'${subject.name}' 과목을 삭제했어요.`);
       document.querySelector('[data-action="add"]').focus();
@@ -314,7 +314,7 @@ function askReset() {
     text: "지금까지 입력한 과목과 할 일이 모두 지워지고 예시 데이터로 바뀌어요.",
     okLabel: "초기화하기",
     onOk: async () => {
-      await MyStudy.reset();
+      await Songstudy.reset();
       render();
       MyUI.toast("예시 데이터로 초기화했어요.");
     },
@@ -383,7 +383,7 @@ function bindEvents() {
   els.resetBtn.addEventListener("click", askReset);
 
   window.addEventListener("storage", (e) => {
-    if (e.key === MyStudy.KEYS.subjects || e.key === MyStudy.KEYS.tasks) render();
+    if (e.key === Songstudy.KEYS.subjects || e.key === Songstudy.KEYS.tasks) render();
   });
 }
 
@@ -391,7 +391,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   els.sort.value = localStorage.getItem(SORT_KEY) || "exam";
   bindEvents();
   try {
-    await MyStudy.init();
+    await Songstudy.init();
   } catch (err) {
     console.error(err);
     MyUI.toast("예시 데이터를 불러오지 못했어요. Live Server로 열어 주세요.");

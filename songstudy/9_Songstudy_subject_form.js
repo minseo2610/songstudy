@@ -191,7 +191,7 @@ const MySubjectForm = (() => {
   }
 
   function renderColorPicker(subject) {
-    els.colorPicker.innerHTML = MyStudy.COLORS.map((c) => `
+    els.colorPicker.innerHTML = Songstudy.COLORS.map((c) => `
       <label class="swatch" title="${c.name}">
         <input type="radio" name="color" value="${c.hex}" ${c.hex === subject.color ? "checked" : ""}>
         <span style="--subject-color: ${c.hex}">${icon("check")}</span>
@@ -245,7 +245,7 @@ const MySubjectForm = (() => {
 
   function open(id, { focusGrading = false, opener = null, onSaved = null } = {}) {
     if (!els) build();
-    const subject = MyStudy.getSubject(id);
+    const subject = Songstudy.getSubject(id);
     if (!subject) return;
     current = { id, opener, onSaved };
     const form = els.form;
@@ -299,7 +299,7 @@ const MySubjectForm = (() => {
 
     let error = "";
     if (!name) error = "과목명을 입력해 주세요.";
-    else if (MyStudy.getSubjects().some((s) => s.name === name && s.id !== id)) error = "같은 이름의 과목이 이미 있어요.";
+    else if (Songstudy.getSubjects().some((s) => s.name === name && s.id !== id)) error = "같은 이름의 과목이 이미 있어요.";
     if (error) {
       els.nameError.textContent = error;
       nameInput.setAttribute("aria-invalid", "true");
@@ -319,7 +319,7 @@ const MySubjectForm = (() => {
     const sum = rows.reduce((acc, r) => acc + Number(r.percent), 0);
     if (rows.length && sum !== 100) return showGradeError(`합계가 100%가 되도록 맞춰 주세요. (지금 ${sum}%)`, rows.at(-1).row.querySelector('[name="gradePct"]'));
 
-    const subject = MyStudy.getSubject(id);
+    const subject = Songstudy.getSubject(id);
     const building = form.elements.building.value === "기타" ? form.elements.buildingOther.value.trim() : form.elements.building.value;
     const info = {
       professor: form.elements.professor.value.trim(),
@@ -339,7 +339,7 @@ const MySubjectForm = (() => {
       rules: form.elements.rules.value.trim(),
     };
 
-    MyStudy.saveSubjects(MyStudy.getSubjects().map((s) => (s.id === id ? { ...s, name, color, memo, info, grading } : s)));
+    Songstudy.saveSubjects(Songstudy.getSubjects().map((s) => (s.id === id ? { ...s, name, color, memo, info, grading } : s)));
     els.modal.close();
     current.onSaved?.();
     MyUI.toast(`'${name}' 과목 정보를 수정했어요.`);

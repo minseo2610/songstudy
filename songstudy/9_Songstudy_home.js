@@ -1,9 +1,9 @@
 /* Songtudy 홈 · 외부 라이브러리 없이 수업의 JavaScript로 구현합니다.
    강의 9~10: 함수, 조건문, 배열·객체, Date, Math, setTimeout
    강의 11~12: DOM 조회·생성, 속성 변경, addEventListener, 이벤트 위임
-   강의 13: 공통 MyStudy.init()의 Fetch·JSON, JSON.parse/stringify, localStorage
+   강의 13: 공통 Songstudy.init()의 Fetch·JSON, JSON.parse/stringify, localStorage
 
-   공통 데이터: myStudy.subjects / myStudy.tasks (기존 MyStudy API 사용)
+   공통 데이터: songstudy.subjects / songstudy.tasks (기존 Songstudy API 사용)
    홈 학습 기록: songstudy.studySessions.v1
      [{ id, subjectId, subjectName, color, date: 'YYYY-MM-DD', durationMs }]
    홈 타이머 상태: songstudy.home.timer.v1 / 완료 숨기기: songstudy.home.hideDone
@@ -99,11 +99,11 @@
   }
 
   function createTimer(subjectId, taskId, mode, selectedMinutes) {
-    const subject = MyStudy.getSubject(subjectId);
-    const task = MyStudy.getTasksOf(subjectId).find(function (item) { return item.id === taskId; });
+    const subject = Songstudy.getSubject(subjectId);
+    const task = Songstudy.getTasksOf(subjectId).find(function (item) { return item.id === taskId; });
     const minutes = Number.isInteger(selectedMinutes) && selectedMinutes >= MIN_FOCUS_MINUTES && selectedMinutes <= MAX_FOCUS_MINUTES ? selectedMinutes : FOCUS_MINUTES;
     return {
-      version: 1, id: MyStudy.uid("focus-"), subjectId: subjectId || "",
+      version: 1, id: Songstudy.uid("focus-"), subjectId: subjectId || "",
       mode: mode === "stopwatch" ? "stopwatch" : "focus", elapsedMs: 0,
       subjectName: subject ? subject.name : "", taskId: task ? task.id : "", taskTitle: task ? task.title : "",
       durationMinutes: minutes, totalMs: minutes * 60000, remainingMs: minutes * 60000,
@@ -146,7 +146,7 @@
   function recordTime(from, to) {
     if (to <= from) return;
     const records = sessions();
-    const subject = MyStudy.getSubject(timer.subjectId);
+    const subject = Songstudy.getSubject(timer.subjectId);
     // 자정을 넘긴 집중도 날짜별로 나누어 저장합니다.
     while (from < to) {
       const day = new Date(from);
@@ -223,7 +223,7 @@
     $("timerFinish").disabled = !ready || storageWarningShown || elapsed < 1000;
     $("timerStartLabel").textContent = timer.running ? "일시정지" : inProgress ? "다시 시작" : "시작하기";
     $("timerStartIcon").innerHTML = timer.running ? '<path d="M8 5v14M16 5v14"></path>' : '<path d="m9 5 10 7-10 7z"></path>';
-    const subject = MyStudy.getSubject(timer.subjectId);
+    const subject = Songstudy.getSubject(timer.subjectId);
     $("timerFocusTitle").textContent = subject ? subject.name : timer.subjectName || "과목 관리에서 과목을 먼저 추가해 주세요.";
     $("timerState").textContent = !subject ? "과목 관리에서 공부할 과목을 추가해 주세요" : !timer.running && !stopwatch && remaining === 0 ? "잘했어요! 오늘의 집중이 차곡차곡 쌓였어요" : "";
     document.querySelector(".home-timer-card").classList.toggle("is-running", timer.running);
@@ -248,7 +248,7 @@
         $("timerAnnouncement").textContent = "타이머를 일시정지하고 집중 시간을 저장했어요.";
       } else {
         if (timerMode() === "focus" && timer.remainingMs === 0) timer = createTimer(timer.subjectId, timer.taskId, timerMode(), timer.durationMinutes);
-        if (!MyStudy.getSubject(timer.subjectId) && timerElapsed() === 0) return;
+        if (!Songstudy.getSubject(timer.subjectId) && timerElapsed() === 0) return;
         timer.running = true;
         timer.accountedAt = Date.now();
         timer.endAt = timerMode() === "stopwatch" ? timer.accountedAt : timer.accountedAt + timer.remainingMs;
@@ -280,8 +280,8 @@
     try {
       adoptTimer();
       if (timer.running) { renderTimer(); return; }
-      if (kind === "subject" && (!MyStudy.getSubject(value) || timer.subjectId === value)) return;
-      if (kind === "task" && ((timer.taskId || "") === value || (value && !MyStudy.getTasksOf(timer.subjectId).some(function (task) { return task.id === value; })))) return;
+      if (kind === "subject" && (!Songstudy.getSubject(value) || timer.subjectId === value)) return;
+      if (kind === "task" && ((timer.taskId || "") === value || (value && !Songstudy.getTasksOf(timer.subjectId).some(function (task) { return task.id === value; })))) return;
       timer = createTimer(kind === "subject" ? value : timer.subjectId, kind === "task" ? value : "", timerMode(), timer.durationMinutes);
       saveTimer();
       renderTimer();
@@ -350,11 +350,11 @@
   function timerPickerId(kind) { return kind === "subject" ? "timerSubject" : "timerTask"; }
 
   function renderTimerPickers() {
-    const subjects = MyStudy.getSubjects().map(function (subject) { return { id: subject.id, label: subject.name }; });
+    const subjects = Songstudy.getSubjects().map(function (subject) { return { id: subject.id, label: subject.name }; });
     if (timer.subjectId && !subjects.some(function (subject) { return subject.id === timer.subjectId; })) {
       subjects.push({ id: timer.subjectId, label: timer.subjectName || "삭제된 과목" });
     }
-    const tasks = MyStudy.getTasksOf(timer.subjectId).map(function (task) {
+    const tasks = Songstudy.getTasksOf(timer.subjectId).map(function (task) {
       return { id: task.id, label: task.title + (task.done ? " (완료)" : "") };
     });
     if (timer.taskId && !tasks.some(function (task) { return task.id === timer.taskId; })) {
@@ -462,7 +462,7 @@
   }
 
   function populateSubjects() {
-    const subjects = MyStudy.getSubjects();
+    const subjects = Songstudy.getSubjects();
     const options = subjects.map(function (subject) {
       return '<option value="' + esc(subject.id) + '">' + esc(subject.name) + '</option>';
     }).join("");
@@ -481,11 +481,11 @@
   }
 
   function renderSubjects() {
-    const subjects = MyStudy.getSubjects();
-    const tasks = MyStudy.getTasks();
+    const subjects = Songstudy.getSubjects();
+    const tasks = Songstudy.getTasks();
     const hideDone = readJSON(KEYS.hideDone, false) === true;
     $("toggleDone").setAttribute("aria-pressed", String(!hideDone)); // 켜짐 = 완료한 할 일 보임
-    const progress = MyStudy.progress(tasks);
+    const progress = Songstudy.progress(tasks);
     // 전체 할 일 진행: 글씨 + 막대
     $("taskSummary").innerHTML =
       '<span class="home-sum-text">완료 <b class="num">' + progress.done + '</b> / ' + progress.total + '개<small>남은 할 일 ' + progress.left + '개</small></span>' +
@@ -523,14 +523,14 @@
     const monthly = records.filter(function (record) { return record.date.slice(0, 7) === today.slice(0, 7); });
     const total = monthly.reduce(function (sum, record) { return sum + record.durationMs; }, 0);
     const todayTotal = records.filter(function (record) { return record.date === today; }).reduce(function (sum, record) { return sum + record.durationMs; }, 0);
-    const thisWeek = MyStudy.getWeek(today);
-    const completion = MyStudy.progress(MyStudy.getTasksInRange(thisWeek.startDate, thisWeek.endDate));
+    const thisWeek = Songstudy.getWeek(today);
+    const completion = Songstudy.progress(Songstudy.getTasksInRange(thisWeek.startDate, thisWeek.endDate));
     $("todayStudy").textContent = studyDuration(todayTotal);
     $("monthStudy").textContent = studyDuration(total);
     $("weekCompletion").textContent = completion.percent + "%";
     $("weekCompletion").title = "이번 주 마감 할 일 " + completion.done + "/" + completion.total + "개 완료";
     $("reportMonth").textContent = new Date().getFullYear() + "년 " + (new Date().getMonth() + 1) + "월";
-    const subjects = MyStudy.getSubjects();
+    const subjects = Songstudy.getSubjects();
     // 삭제된 과목에서 쌓은 공부 시간도 월간 합계와 그래프에 남깁니다.
     monthly.forEach(function (record) {
       if (!subjects.some(function (subject) { return subject.id === record.subjectId; })) {
@@ -549,8 +549,8 @@
   }
 
   function renderWeek() {
-    const week = MyStudy.getWeek(dateKey(viewedDate));
-    const subjects = MyStudy.getSubjects();
+    const week = Songstudy.getWeek(dateKey(viewedDate));
+    const subjects = Songstudy.getSubjects();
     const today = dateKey(new Date());
     $("weekRange").textContent = shortDate(week.startDate) + " – " + shortDate(week.endDate);
     $("weekRange").title = week.startDate + " ~ " + week.endDate;
@@ -565,8 +565,8 @@
           if (exam.date === day.date) exams.push({ name: exam.name, subjectName: subject.name });
         });
       });
-      return '<section class="home-day' + (isToday ? ' is-today' : '') + '" aria-label="' + esc(MyStudy.formatDate(day.date)) + '"><div class="home-day-head"><h3><time class="home-day-number num" datetime="' + day.date + '"' + (isToday ? ' aria-current="date"' : '') + '>' + localDate(day.date).getDate() + '</time><span class="home-day-name">' + ["월", "화", "수", "목", "금", "토", "일"][index] + '요일</span></h3>' + (isToday ? '<span>오늘</span>' : '') + '</div><div class="home-day-content"><ul>' + tasks.map(function (task) {
-        const subject = MyStudy.getSubject(task.subjectId);
+      return '<section class="home-day' + (isToday ? ' is-today' : '') + '" aria-label="' + esc(Songstudy.formatDate(day.date)) + '"><div class="home-day-head"><h3><time class="home-day-number num" datetime="' + day.date + '"' + (isToday ? ' aria-current="date"' : '') + '>' + localDate(day.date).getDate() + '</time><span class="home-day-name">' + ["월", "화", "수", "목", "금", "토", "일"][index] + '요일</span></h3>' + (isToday ? '<span>오늘</span>' : '') + '</div><div class="home-day-content"><ul>' + tasks.map(function (task) {
+        const subject = Songstudy.getSubject(task.subjectId);
         const id = "week-task-" + task.id;
         return '<li class="home-week-task' + (task.done ? ' is-done' : '') + '" data-color="' + esc(subject ? subject.color : "") + '"><span class="check"><input type="checkbox" id="' + esc(id) + '" data-task-id="' + esc(task.id) + '"' + (task.done ? ' checked' : '') + '><span class="box">' + MyUI.icon("check") + '</span></span><label for="' + esc(id) + '"><span>' + esc(task.title) + '</span><small>' + esc(subject ? subject.name : "이전 과목") + '</small></label></li>';
       }).join("") + '</ul>' + exams.map(function (exam) {
@@ -575,7 +575,7 @@
     }).join("");
     applyColors($("weekGrid"));
     $("weekGrid").setAttribute("aria-busy", "false");
-    const count = MyStudy.getUnscheduledTasks().filter(function (task) { return !task.done; }).length;
+    const count = Songstudy.getUnscheduledTasks().filter(function (task) { return !task.done; }).length;
     $("unscheduledCount").textContent = count ? "마감 미정 " + count + "개 · 과목별 목록에서 확인" : "마감 미정인 할 일 없음";
   }
 
@@ -598,7 +598,7 @@
     const checkbox = event.target.closest("input[data-task-id]");
     if (!checkbox || !ready) return;
     try {
-      const task = MyStudy.setTaskDone(checkbox.dataset.taskId, checkbox.checked);
+      const task = Songstudy.setTaskDone(checkbox.dataset.taskId, checkbox.checked);
       if (!task) { renderStudy(); return; }
       renderStudy();
       MyUI.toast(task.done ? "할 일을 완료했어요. 수고했어요!" : "할 일을 다시 진행 중으로 바꿨어요.");
@@ -623,11 +623,11 @@
     const title = $("taskTitle").value.trim();
     const subjectId = $("taskSubject").value;
     if (!title) { $("taskError").textContent = "할 일을 입력해 주세요."; $("taskTitle").focus(); return; }
-    if (!MyStudy.getSubject(subjectId)) { $("taskError").textContent = "과목을 다시 선택해 주세요."; return; }
+    if (!Songstudy.getSubject(subjectId)) { $("taskError").textContent = "과목을 다시 선택해 주세요."; return; }
     try {
-      const tasks = MyStudy.getTasks();
-      tasks.push({ id: MyStudy.uid("task-"), subjectId: subjectId, title: title, dueDate: $("taskDue").value, category: "assignment", done: false });
-      MyStudy.saveTasks(tasks);
+      const tasks = Songstudy.getTasks();
+      tasks.push({ id: Songstudy.uid("task-"), subjectId: subjectId, title: title, dueDate: $("taskDue").value, category: "assignment", done: false });
+      Songstudy.saveTasks(tasks);
       openedSubjects.add(subjectId);
       renderStudy();
       $("taskModal").close();
@@ -638,11 +638,11 @@
   function loadData() {
     $("retryLoad").disabled = true;
     // 공통 모듈이 상대경로의 JSON을 fetch하고, 저장된 사용자 데이터가 있으면 보존합니다.
-    MyStudy.init().then(function () {
+    Songstudy.init().then(function () {
       ready = true;
       $("loadError").hidden = true;
       const stored = readJSON(KEYS.timer, null);
-      const subjects = MyStudy.getSubjects();
+      const subjects = Songstudy.getSubjects();
       timer = validTimer(stored) ? stored : createTimer(subjects[0] ? subjects[0].id : "");
       adoptTimer();
       settleTimer();
@@ -697,8 +697,8 @@
           if (validTimer(shared)) timer = shared;
           renderTimer();
         }
-        if (event.key === MyStudy.KEYS.subjects) populateSubjects();
-        if ([MyStudy.KEYS.subjects, MyStudy.KEYS.tasks, KEYS.sessions, KEYS.hideDone, null].includes(event.key)) renderStudy();
+        if (event.key === Songstudy.KEYS.subjects) populateSubjects();
+        if ([Songstudy.KEYS.subjects, Songstudy.KEYS.tasks, KEYS.sessions, KEYS.hideDone, null].includes(event.key)) renderStudy();
       } catch (error) { storageFailure(error); }
     });
   }

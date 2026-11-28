@@ -1,6 +1,6 @@
 (() => {
-  const PREF_KEY = "myStudy.planner.preferences";
-  const NOTE_KEY = "myStudy.planner.notes";
+  const PREF_KEY = "songstudy.planner.preferences";
+  const NOTE_KEY = "songstudy.planner.notes";
   const esc = MyUI.escapeHTML;
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -35,7 +35,7 @@
   }
 
   function validDate(key) {
-    try { MyStudy.getWeek(key); return typeof key === "string"; }
+    try { Songstudy.getWeek(key); return typeof key === "string"; }
     catch { return false; }
   }
 
@@ -102,7 +102,7 @@
   }
 
   function getSubject(task) {
-    return MyStudy.getSubject(task.subjectId) || { name: "삭제된 과목", color: MyStudy.COLORS[0].hex };
+    return Songstudy.getSubject(task.subjectId) || { name: "삭제된 과목", color: Songstudy.COLORS[0].hex };
   }
 
   const matchesSubject = (task) => state.subjectId === "all" || task.subjectId === state.subjectId;
@@ -137,7 +137,7 @@
   }
 
   function selectTask(id) {
-    const task = MyStudy.getTasks().find((item) => item.id === id);
+    const task = Songstudy.getTasks().find((item) => item.id === id);
     if (!task) { render(); return; }
     selectedTaskId = selectedTaskId === id ? null : id;
     selectedDay = task.dueDate || null;
@@ -153,11 +153,11 @@
   }
 
   function deleteTask(id) {
-    const tasks = MyStudy.getTasks();
+    const tasks = Songstudy.getTasks();
     const index = tasks.findIndex((task) => task.id === id);
     if (index < 0) { render(); return; }
     const removed = tasks[index];
-    try { MyStudy.saveTasks(tasks.filter((task) => task.id !== id)); }
+    try { Songstudy.saveTasks(tasks.filter((task) => task.id !== id)); }
     catch { MyUI.toast("할 일을 삭제하지 못했어요."); return; }
     selectedTaskId = null;
     opener = null;
@@ -166,11 +166,11 @@
     MyUI.toast("할 일을 삭제했어요.", {
       actionLabel: "되돌리기",
       onAction: () => {
-        if (!MyStudy.getSubject(removed.subjectId)) { MyUI.toast("과목이 삭제되어 할 일을 복원할 수 없어요."); return; }
-        const current = MyStudy.getTasks();
+        if (!Songstudy.getSubject(removed.subjectId)) { MyUI.toast("과목이 삭제되어 할 일을 복원할 수 없어요."); return; }
+        const current = Songstudy.getTasks();
         if (current.some((task) => task.id === removed.id)) return;
         current.splice(Math.min(index, current.length), 0, removed);
-        try { MyStudy.saveTasks(current); render(); }
+        try { Songstudy.saveTasks(current); render(); }
         catch { MyUI.toast("할 일을 복원하지 못했어요."); }
       },
     });
@@ -194,12 +194,12 @@
 
   function render() {
     if (!ready) return;
-    const subjects = MyStudy.getSubjects();
+    const subjects = Songstudy.getSubjects();
     if (state.subjectId !== "all" && !subjects.some((subject) => subject.id === state.subjectId)) state.subjectId = "all";
-    const week = MyStudy.getWeek(state.date);
+    const week = Songstudy.getWeek(state.date);
     const allWeekTasks = week.days.flatMap((day) => day.tasks);
     const filteredTasks = allWeekTasks.filter(matchesSubject);
-    const progress = MyStudy.progress(filteredTasks);
+    const progress = Songstudy.progress(filteredTasks);
     const start = toDate(week.startDate);
     const end = toDate(week.endDate);
     els.month.textContent = `${start.getFullYear()}년 ${start.getMonth() + 1}월`;
@@ -218,15 +218,15 @@
     const note = typeof notes?.[week.startDate] === "string" ? notes[week.startDate] : "";
     els.grid.innerHTML = week.days.map((day, i) => {
       const tasks = day.tasks.filter(matchesSubject);
-      return `<section class="planner-day ${day.date === today ? "is-today" : ""} ${i > 4 ? "is-weekend" : ""}" data-planner-date="${day.date}" aria-label="${MyStudy.formatDate(day.date)}">
-        <header class="day-heading"><h3><button class="day-select" type="button" data-select-day="${day.date}" aria-label="${MyStudy.formatDate(day.date)} 선택" aria-expanded="false" aria-controls="day-actions-${day.date}"><span class="day-number num">${toDate(day.date).getDate()}</span><span class="day-name">${weekdays[i]}요일</span></button></h3><div class="day-heading-actions">${day.date === today ? '<span class="day-today">오늘</span>' : ""}<button class="icon-btn day-quick-add" type="button" data-add-date="${day.date}" aria-label="${MyStudy.formatDate(day.date)} 할 일 추가" title="할 일 추가">${MyUI.icon("plus")}</button></div></header>
+      return `<section class="planner-day ${day.date === today ? "is-today" : ""} ${i > 4 ? "is-weekend" : ""}" data-planner-date="${day.date}" aria-label="${Songstudy.formatDate(day.date)}">
+        <header class="day-heading"><h3><button class="day-select" type="button" data-select-day="${day.date}" aria-label="${Songstudy.formatDate(day.date)} 선택" aria-expanded="false" aria-controls="day-actions-${day.date}"><span class="day-number num">${toDate(day.date).getDate()}</span><span class="day-name">${weekdays[i]}요일</span></button></h3><div class="day-heading-actions">${day.date === today ? '<span class="day-today">오늘</span>' : ""}<button class="icon-btn day-quick-add" type="button" data-add-date="${day.date}" aria-label="${Songstudy.formatDate(day.date)} 할 일 추가" title="할 일 추가">${MyUI.icon("plus")}</button></div></header>
         <ul class="day-list">${tasks.length ? tasks.map(taskHTML).join("") : '<li class="day-empty"><span>마감 일정이 없어요.</span></li>'}</ul>
-        <div class="day-actions" id="day-actions-${day.date}" hidden><button class="day-add" type="button" data-add-date="${day.date}" aria-label="${MyStudy.formatDate(day.date)} 할 일 추가">${MyUI.icon("plus")}할 일 추가</button></div>
+        <div class="day-actions" id="day-actions-${day.date}" hidden><button class="day-add" type="button" data-add-date="${day.date}" aria-label="${Songstudy.formatDate(day.date)} 할 일 추가">${MyUI.icon("plus")}할 일 추가</button></div>
       </section>`;
     }).join("") + `<section class="week-note" aria-labelledby="weekNoteTitle"><h3 id="weekNoteTitle">${MyUI.icon("pen")}이번 주 메모</h3><textarea id="weekNote" maxlength="500" aria-label="이번 주 메모" placeholder="중요한 내용을 여기 메모해주세요.">${esc(note)}</textarea></section>`;
     const filters = [{ id: "all", name: "전체 과목" }, ...subjects];
     els.filters.innerHTML = filters.map((subject) => `<button class="subject-filter" type="button" data-filter-subject="${esc(subject.id)}" aria-pressed="${subject.id === state.subjectId}" ${subject.color ? `data-subject-color="${esc(subject.color)}"` : ""}><span class="${subject.id === "all" ? "all-subjects" : "subject-dot"}" aria-hidden="true"></span><span>${esc(subject.name)}</span><span class="filter-count num">${allWeekTasks.filter((task) => subject.id === "all" || task.subjectId === subject.id).length}</span></button>`).join("");
-    const undated = MyStudy.getUnscheduledTasks().filter(matchesSubject);
+    const undated = Songstudy.getUnscheduledTasks().filter(matchesSubject);
     els.undatedCount.textContent = undated.length;
     els.undated.innerHTML = undated.length ? undated.map(taskHTML).join("") : '<li class="undated-empty">마감 미정인 할 일이 없어요.</li>';
     renderCalendar(week);
@@ -235,9 +235,9 @@
   }
 
   function openTaskDialog({ taskId = null, date = state.date, target = null } = {}) {
-    const subjects = MyStudy.getSubjects();
+    const subjects = Songstudy.getSubjects();
     if (!subjects.length) { MyUI.toast("과목 관리에서 과목을 먼저 추가해 주세요."); return; }
-    const task = taskId ? MyStudy.getTasks().find((item) => item.id === taskId) : null;
+    const task = taskId ? Songstudy.getTasks().find((item) => item.id === taskId) : null;
     if (taskId && !task) { render(); return; }
     editingId = task?.id || null;
     opener = target;
@@ -270,7 +270,7 @@
       const next = toDate(state.date); next.setDate(next.getDate() + Number(button.dataset.weekShift)); selectDate(dateKey(next));
     } else if (button.dataset.monthShift) {
       state.month = new Date(state.month.getFullYear(), state.month.getMonth() + Number(button.dataset.monthShift), 1);
-      renderCalendar(MyStudy.getWeek(state.date));
+      renderCalendar(Songstudy.getWeek(state.date));
     } else if (button.dataset.selectDate) selectDate(button.dataset.selectDate);
     else if (button.dataset.filterSubject) {
       state.subjectId = button.dataset.filterSubject; selectedDay = null; selectedTaskId = null; savePreferences(); render();
@@ -302,7 +302,7 @@
     const input = event.target.closest("[data-complete-task]");
     if (!input) return;
     try {
-      MyStudy.setTaskDone(input.dataset.completeTask, input.checked);
+      Songstudy.setTaskDone(input.dataset.completeTask, input.checked);
       render();
       Array.from(els.app.querySelectorAll("[data-complete-task]")).find((item) => item.dataset.completeTask === input.dataset.completeTask)?.focus();
     } catch { input.checked = !input.checked; MyUI.toast("완료 상태를 저장하지 못했어요."); }
@@ -311,7 +311,7 @@
     if (event.target.id !== "weekNote") return;
     const notes = readJSON(NOTE_KEY, {});
     const next = notes && typeof notes === "object" && !Array.isArray(notes) ? notes : {};
-    next[MyStudy.getWeek(state.date).startDate] = event.target.value;
+    next[Songstudy.getWeek(state.date).startDate] = event.target.value;
     try { localStorage.setItem(NOTE_KEY, JSON.stringify(next)); }
     catch { MyUI.toast("메모를 저장하지 못했어요."); }
   });
@@ -336,14 +336,14 @@
     if (!title || title.length > 40) {
       els.formError.textContent = "할 일은 1~40자로 입력해 주세요."; els.taskTitle.setAttribute("aria-invalid", "true"); els.taskTitle.focus(); return;
     }
-    if (!MyStudy.getSubject(subjectId)) { els.formError.textContent = "과목을 다시 선택해 주세요."; return; }
+    if (!Songstudy.getSubject(subjectId)) { els.formError.textContent = "과목을 다시 선택해 주세요."; return; }
     if (!els.noDue.checked && !validDate(dueDate)) { els.formError.textContent = "마감일을 입력하거나 마감 미정을 선택해 주세요."; els.due.focus(); return; }
-    const tasks = MyStudy.getTasks();
+    const tasks = Songstudy.getTasks();
     const existing = editingId ? tasks.find((task) => task.id === editingId) : null;
     if (editingId && !existing) { els.formError.textContent = "다른 화면에서 삭제된 할 일이에요. 창을 닫고 다시 확인해 주세요."; return; }
-    const task = { ...(existing || { id: MyStudy.uid("t"), category: "assignment", done: false }), subjectId, title, dueDate };
+    const task = { ...(existing || { id: Songstudy.uid("t"), category: "assignment", done: false }), subjectId, title, dueDate };
     try {
-      MyStudy.saveTasks(existing ? tasks.map((item) => item.id === task.id ? task : item) : [...tasks, task]);
+      Songstudy.saveTasks(existing ? tasks.map((item) => item.id === task.id ? task : item) : [...tasks, task]);
       if (state.subjectId !== "all") state.subjectId = subjectId;
       els.dialog.close();
       if (dueDate) selectDate(dueDate); else render();
@@ -355,7 +355,7 @@
   });
 
   window.addEventListener("storage", (event) => {
-    if ([MyStudy.KEYS.subjects, MyStudy.KEYS.tasks, NOTE_KEY, null].includes(event.key)) render();
+    if ([Songstudy.KEYS.subjects, Songstudy.KEYS.tasks, NOTE_KEY, null].includes(event.key)) render();
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ready) render(); });
 
@@ -363,7 +363,7 @@
     els.error.hidden = true;
     els.loading.hidden = false;
     try {
-      await MyStudy.init();
+      await Songstudy.init();
       ready = true;
       render();
       els.app.hidden = false;

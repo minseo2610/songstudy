@@ -1,4 +1,4 @@
-const SHOW_DONE_KEY = "myStudy.showDone";
+const SHOW_DONE_KEY = "songstudy.showDone";
 const SETTLE_MS = 600;
 const MOVE_MS = 320;
 const subjectId = new URLSearchParams(location.search).get("id");
@@ -51,11 +51,11 @@ let showDone = localStorage.getItem(SHOW_DONE_KEY) !== "false";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function updateSubject(changes) {
-  MyStudy.saveSubjects(MyStudy.getSubjects().map((s) => (s.id === subjectId ? { ...s, ...changes } : s)));
+  Songstudy.saveSubjects(Songstudy.getSubjects().map((s) => (s.id === subjectId ? { ...s, ...changes } : s)));
 }
 
 function updateTasks(fn) {
-  MyStudy.saveTasks(fn(MyStudy.getTasks()));
+  Songstudy.saveTasks(fn(Songstudy.getTasks()));
 }
 
 function setBar(bar, percent) {
@@ -178,14 +178,14 @@ function renderGrading(subject) {
 function onScoreChange(e) {
   const input = e.target.closest("[data-score]");
   if (!input) return;
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   const items = [...subject.grading.items];
   const i = Number(input.dataset.score);
   const raw = input.value.trim();
   const score = raw === "" ? "" : Math.min(100, Math.max(0, Number(raw)));
   items[i] = { ...items[i], score };
   updateSubject({ grading: { ...subject.grading, items } });
-  renderGrading(MyStudy.getSubject(subjectId));
+  renderGrading(Songstudy.getSubject(subjectId));
   const again = els.scoreView.querySelector(`[data-score="${i}"]`);
   again?.focus();
 
@@ -201,8 +201,8 @@ function onScoreChange(e) {
 const MAX_WALK_DOTS = 12;
 
 function renderWalk(subject, tasks) {
-  const p = MyStudy.progress(tasks);
-  const next = MyStudy.nextExam(subject);
+  const p = Songstudy.progress(tasks);
+  const next = Songstudy.nextExam(subject);
   els.walk.style.setProperty("--walk", p.total ? p.done / p.total : 0);
   els.walkLane.setAttribute("aria-valuenow", p.percent);
   els.walkLane.setAttribute("aria-valuetext", `할 일 ${p.total}개 중 ${p.done}개 완료`);
@@ -255,7 +255,7 @@ function prepCategoryOf(exam, subject) {
 
 function examPrepHTML(exam, tasks, subject) {
   const cat = prepCategoryOf(exam, subject);
-  const p = MyStudy.progress(cat ? tasks.filter((t) => t.category === cat.id) : []);
+  const p = Songstudy.progress(cat ? tasks.filter((t) => t.category === cat.id) : []);
   const complete = p.total > 0 && p.left === 0;
   const doneMark = complete ? `<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>` : "";
   return `
@@ -284,7 +284,7 @@ function renderExams(subject, tasks) {
           <span class="${dd.className}">${dd.label}</span>
           <span class="exam-info">
             <strong>${esc(e.name)}${weightBadge(subject, e.name)}</strong>
-            <span class="exam-date">${e.date ? MyStudy.formatDate(e.date) : "날짜 미정"}</span>
+            <span class="exam-date">${e.date ? Songstudy.formatDate(e.date) : "날짜 미정"}</span>
           </span>
           <button class="icon-btn" type="button" data-action="remove-exam" aria-label="${esc(e.name)} 삭제" title="삭제">${icon("x")}</button>
           ${examPrepHTML(e, tasks, subject)}
@@ -302,13 +302,13 @@ function showExamError(message, field) {
 }
 
 function ddayOf(dateStr) {
-  const dd = MyStudy.dday(dateStr);
+  const dd = Songstudy.dday(dateStr);
   return dd.diff < 0 ? { ...dd, label: `${-dd.diff}일 지남`, className: "badge dday-past" } : dd;
 }
 
 function urgencyClass(task) {
   if (task.done || !task.dueDate) return "";
-  const { diff } = MyStudy.dday(task.dueDate);
+  const { diff } = Songstudy.dday(task.dueDate);
   if (diff < 0) return "urg-over";
   if (diff <= 1) return "urg-high";
   if (diff <= 3) return "urg-mid";
@@ -323,7 +323,7 @@ function taskHTML(task) {
 
     due = `
       <span class="task-meta">
-        <span>${MyStudy.formatDate(task.dueDate, false)}</span>
+        <span>${Songstudy.formatDate(task.dueDate, false)}</span>
         ${task.done ? "" : `<span class="${state}">${dd.label}</span>`}
       </span>`;
   }
@@ -356,7 +356,7 @@ function renderGroups(tasks, subject) {
   subject.categories.forEach((cat) => {
     const node = els.template.content.firstElementChild.cloneNode(true);
     const list = tasks.filter((t) => t.category === cat.id);
-    const p = MyStudy.progress(list);
+    const p = Songstudy.progress(list);
     const todo = list.filter((t) => !t.done).sort(byDue);
     const done = list.filter((t) => t.done);
     const headingId = `group-${cat.id}`;
@@ -403,7 +403,7 @@ function renderShowDone() {
 }
 
 function render() {
-  const subject = MyStudy.ensureCategories(subjectId);
+  const subject = Songstudy.ensureCategories(subjectId);
   els.loading.hidden = true;
   els.detail.hidden = !subject;
   els.notFound.hidden = Boolean(subject);
@@ -411,7 +411,7 @@ function render() {
     document.title = "과목 없음 | Songtudy";
     return;
   }
-  const tasks = MyStudy.getTasksOf(subjectId);
+  const tasks = Songstudy.getTasksOf(subjectId);
   renderHead(subject, tasks);
   renderExams(subject, tasks);
   renderWalk(subject, tasks);
@@ -463,7 +463,7 @@ function openExamModal() {
   els.examForm.reset();
   showExamError("");
 
-  const has = (word) => MyStudy.getSubject(subjectId).exams.some((e) => e.name.includes(word));
+  const has = (word) => Songstudy.getSubject(subjectId).exams.some((e) => e.name.includes(word));
   const first = !has("중간") ? "중간고사" : !has("기말") ? "기말고사" : "기타";
   els.examForm.querySelector(`input[name="type"][value="${first}"]`).checked = true;
   syncExamForm();
@@ -481,10 +481,10 @@ function onExamSubmit(e) {
   if (!name) return showExamError("기타 시험명을 입력해 주세요.", form.elements.other);
   if (!tbd && !date) return showExamError("시험일을 선택하거나 '날짜 미정'을 체크해 주세요.", form.elements.date);
 
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   if (subject.exams.some((x) => x.name === name)) return showExamError(`${name}은(는) 이미 등록돼 있어요.`, type === "기타" ? form.elements.other : null);
 
-  updateSubject({ exams: [...subject.exams, { id: MyStudy.uid("e"), name, date }] });
+  updateSubject({ exams: [...subject.exams, { id: Songstudy.uid("e"), name, date }] });
   els.examModal.close();
   render();
   MyUI.toast(`${name} 일정을 추가했어요.`);
@@ -494,7 +494,7 @@ function onExamClick(e) {
   const btn = e.target.closest('[data-action="remove-exam"]');
   if (!btn) return;
   const id = btn.closest(".exam-chip").dataset.id;
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   const removed = subject.exams.find((x) => x.id === id);
 
   updateSubject({ exams: subject.exams.filter((x) => x.id !== id) });
@@ -504,7 +504,7 @@ function onExamClick(e) {
   MyUI.toast(`${removed.name} 일정을 삭제했어요.`, {
     actionLabel: "되돌리기",
     onAction: () => {
-      const current = MyStudy.getSubject(subjectId);
+      const current = Songstudy.getSubject(subjectId);
       updateSubject({ exams: [...current.exams, removed] });
       render();
     },
@@ -524,7 +524,7 @@ function onCatSubmit(e) {
   e.preventDefault();
   const input = els.catForm.elements.name;
   const name = input.value.trim();
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   let error = "";
   if (!name) error = "카테고리 이름을 입력해 주세요.";
   else if (subject.categories.some((c) => c.name === name)) error = "같은 이름의 카테고리가 이미 있어요.";
@@ -534,7 +534,7 @@ function onCatSubmit(e) {
     input.focus();
     return;
   }
-  const id = MyStudy.uid("c");
+  const id = Songstudy.uid("c");
   updateSubject({ categories: [...subject.categories, { id, name }] });
   els.catModal.close();
   render();
@@ -555,9 +555,9 @@ function onCatRemove(e) {
   const btn = e.target.closest("[data-remove-cat]");
   if (!btn) return;
   const catId = btn.dataset.removeCat;
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   const cat = subject.categories.find((c) => c.id === catId);
-  const count = MyStudy.getTasksOf(subjectId).filter((t) => t.category === catId).length;
+  const count = Songstudy.getTasksOf(subjectId).filter((t) => t.category === catId).length;
   if (count === 0) {
     removeCategory(catId);
     return;
@@ -566,10 +566,10 @@ function onCatRemove(e) {
 }
 
 function removeCategory(catId) {
-  const subject = MyStudy.getSubject(subjectId);
+  const subject = Songstudy.getSubject(subjectId);
   const index = subject.categories.findIndex((c) => c.id === catId);
   const cat = subject.categories[index];
-  const allTasks = MyStudy.getTasks();
+  const allTasks = Songstudy.getTasks();
   const removedTasks = allTasks.filter((t) => t.subjectId === subjectId && t.category === catId);
   const linkedExamIds = subject.exams.filter((x) => x.catId === catId).map((x) => x.id);
 
@@ -586,7 +586,7 @@ function removeCategory(catId) {
   MyUI.toast(`'${cat.name}' 카테고리${extra}를 삭제했어요.`, {
     actionLabel: "되돌리기",
     onAction: () => {
-      const current = MyStudy.getSubject(subjectId);
+      const current = Songstudy.getSubject(subjectId);
       const cats = [...current.categories];
       cats.splice(Math.min(index, cats.length), 0, cat);
       updateSubject({
@@ -612,7 +612,7 @@ function onTaskCheck(e) {
     const task = { ...all.find((t) => t.id === id), done: checked };
     return [...rest, task];
   });
-  const task = MyStudy.getTasks().find((t) => t.id === id);
+  const task = Songstudy.getTasks().find((t) => t.id === id);
 
   item.classList.toggle("is-done", checked);
   item.classList.add("is-settling");
@@ -624,9 +624,9 @@ function onTaskCheck(e) {
                `[data-add-task="${CSS.escape(task.category)}"]`);
   }, reduceMotion ? 0 : SETTLE_MS);
 
-  const group = MyStudy.getTasksOf(subjectId).filter((t) => t.category === task.category);
+  const group = Songstudy.getTasksOf(subjectId).filter((t) => t.category === task.category);
   if (checked && group.every((t) => t.done)) {
-    const label = MyStudy.categoryName(MyStudy.getSubject(subjectId), task.category);
+    const label = Songstudy.categoryName(Songstudy.getSubject(subjectId), task.category);
     MyUI.toast(`${label} 할 일을 모두 끝냈어요!`);
   }
 }
@@ -636,7 +636,7 @@ function onTaskRemove(e) {
   if (!btn) return;
   const item = btn.closest(".task");
   const nextId = (item.nextElementSibling || item.previousElementSibling)?.dataset.id;
-  const all = MyStudy.getTasks();
+  const all = Songstudy.getTasks();
   const index = all.findIndex((t) => t.id === item.dataset.id);
   const removed = all[index];
 
@@ -671,7 +671,7 @@ function openTaskModal(category, opener, task = null) {
   form.reset();
   els.taskModalTitle.textContent = task ? "할 일 수정" : "할 일 추가";
   els.taskSubmitBtn.textContent = task ? "저장" : "추가";
-  const cats = MyStudy.getSubject(subjectId).categories;
+  const cats = Songstudy.getSubject(subjectId).categories;
   els.taskCatOptions.innerHTML = cats.map((cat) => `
     <label class="radio">
       <input type="radio" name="category" value="${esc(cat.id)}" ${cat.id === category ? "checked" : ""}>
@@ -691,7 +691,7 @@ function openTaskModal(category, opener, task = null) {
 function onTaskEditClick(e) {
   const btn = e.target.closest('[data-action="edit-task"]');
   if (!btn) return;
-  const task = MyStudy.getTasks().find((t) => t.id === btn.closest(".task").dataset.id);
+  const task = Songstudy.getTasks().find((t) => t.id === btn.closest(".task").dataset.id);
   if (task) openTaskModal(task.category, btn, task);
 }
 
@@ -707,7 +707,7 @@ function onTaskAdd(e) {
     form.elements.title.focus();
     return;
   }
-  const id = editingTaskId || MyStudy.uid("t");
+  const id = editingTaskId || Songstudy.uid("t");
   if (editingTaskId) {
 
     updateTasks((all) => all.map((t) => (t.id === id ? { ...t, title, dueDate, category } : t)));
@@ -789,7 +789,7 @@ function bindEvents() {
   });
 
   window.addEventListener("storage", (e) => {
-    if (e.key === MyStudy.KEYS.subjects || e.key === MyStudy.KEYS.tasks) render();
+    if (e.key === Songstudy.KEYS.subjects || e.key === Songstudy.KEYS.tasks) render();
   });
 }
 
@@ -797,7 +797,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
   new ResizeObserver(syncWalkTile).observe(els.walk);
   try {
-    await MyStudy.init();
+    await Songstudy.init();
   } catch (err) {
     console.error(err);
     MyUI.toast("예시 데이터를 불러오지 못했어요. Live Server로 열어 주세요.");
@@ -807,7 +807,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (examId) flashExam(examId);
 
   const params = new URLSearchParams(location.search);
-  if (params.get("edit") === "1" && MyStudy.getSubject(subjectId)) {
+  if (params.get("edit") === "1" && Songstudy.getSubject(subjectId)) {
     params.delete("edit");
     history.replaceState(null, "", `${location.pathname}?${params}`);
     openEditModal();

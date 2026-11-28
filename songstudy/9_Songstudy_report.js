@@ -1,6 +1,6 @@
 /* Songtudy · 통계 리포트
    수업 내용: Date·배열·객체·함수, DOM, addEventListener, JSON·Fetch·웹 스토리지.
-   공통 MyStudy.init()으로 과목 JSON을 불러옵니다. 별도 서버나 라이브러리는 쓰지 않습니다.
+   공통 Songstudy.init()으로 과목 JSON을 불러옵니다. 별도 서버나 라이브러리는 쓰지 않습니다.
    기존 홈 타이머와 9_Songstudy_timer.html의 기록을 읽기만 하며 원본 기록은 수정하지 않습니다.
    추가로 학습한 SVG path의 원호로 도넛을 그립니다. */
 (() => {
@@ -10,7 +10,7 @@
   const KEYS = {
     homeSessions: "songstudy.studySessions.v1",
     homeTimer: "songstudy.home.timer.v1",
-    timerSessions: "myStudy.studySessions",
+    timerSessions: "songstudy.studySessions",
     preferences: "songstudy.report.calendarView.v1",
   };
   const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
@@ -131,7 +131,7 @@
     return rows;
   }
   function buildCatalog() {
-    const subjects = MyStudy.getSubjects().filter((subject) => subject && typeof subject.id === "string").map((subject) => ({ id: subject.id, name: subject.name || "이름 없는 과목", color: safeColor(subject.color) }));
+    const subjects = Songstudy.getSubjects().filter((subject) => subject && typeof subject.id === "string").map((subject) => ({ id: subject.id, name: subject.name || "이름 없는 과목", color: safeColor(subject.color) }));
     records.forEach((row) => {
       if (!subjects.some((subject) => subject.id === row.subjectId)) subjects.push({ id: row.subjectId, name: `${row.subjectName || "이전 과목"} (삭제됨)`, color: safeColor(row.color) });
     });
@@ -346,7 +346,7 @@
   function refresh(force = false) {
     if (!ready) return;
     const next = readRecords();
-    const signature = JSON.stringify([todayKey(), next, MyStudy.getSubjects()]);
+    const signature = JSON.stringify([todayKey(), next, Songstudy.getSubjects()]);
     if (!force && signature === lastSignature) return;
     lastSignature = signature;
     records = next;
@@ -361,7 +361,7 @@
     $("loading").hidden = false;
     $("retryButton").disabled = true;
     try {
-      await MyStudy.init();
+      await Songstudy.init();
       ready = true;
       refresh(true);
       $("reportApp").hidden = false;
@@ -497,7 +497,7 @@
     $("calendarGrid").querySelector(`[data-date="${anchor}"]`)?.focus({ preventScroll: true });
   });
   $("retryButton").addEventListener("click", load);
-  const watchedKeys = [KEYS.homeSessions, KEYS.homeTimer, KEYS.timerSessions, MyStudy.KEYS.subjects, null];
+  const watchedKeys = [KEYS.homeSessions, KEYS.homeTimer, KEYS.timerSessions, Songstudy.KEYS.subjects, null];
   window.addEventListener("storage", (event) => { if (watchedKeys.includes(event.key)) refresh(); });
   window.addEventListener("focus", () => refresh());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });

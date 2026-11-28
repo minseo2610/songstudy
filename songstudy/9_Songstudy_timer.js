@@ -1,6 +1,6 @@
 (() => {
-  const STATE_KEY = "myStudy.timerState";
-  const SESSION_KEY = "myStudy.studySessions";
+  const STATE_KEY = "songstudy.timerState";
+  const SESSION_KEY = "songstudy.studySessions";
   const esc = MyUI.escapeHTML;
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -38,7 +38,7 @@
     soundAudio.play().catch(() => MyUI.toast("사운드를 재생하려면 선택 버튼을 다시 눌러 주세요."));
     els.soundToggle.classList.add("is-playing");
     document.querySelectorAll("[data-sound]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.sound === key));
-    try { localStorage.setItem("myStudy.timerSound", key); } catch {}
+    try { localStorage.setItem("songstudy.timerSound", key); } catch {}
   }
 
   els.soundToggle.addEventListener("click", () => {
@@ -78,7 +78,7 @@
   }
 
   function subjectFor(record) {
-    return MyStudy.getSubject(record.subjectId) || { name: record.subjectName || "삭제된 과목", color: MyStudy.COLORS[0].hex };
+    return Songstudy.getSubject(record.subjectId) || { name: record.subjectName || "삭제된 과목", color: Songstudy.COLORS[0].hex };
   }
 
   function paintColors(container) {
@@ -175,7 +175,7 @@
   }
 
   function renderControls() {
-    const subjects = MyStudy.getSubjects();
+    const subjects = Songstudy.getSubjects();
     const started = state.startedAt !== null;
     const locked = state.runningSince !== null;
     const lockHint = locked ? "일시정지하면 바꿀 수 있어요" : "";
@@ -186,7 +186,7 @@
     const displaySubjects = subjects.some((subject) => subject.id === state.subjectId) || !state.subjectId ? subjects : [...subjects, { id: state.subjectId, name: state.subjectName || "삭제된 과목" }];
     els.subject.innerHTML = displaySubjects.length ? displaySubjects.map((subject) => `<option value="${esc(subject.id)}">${esc(subject.name)}</option>`).join("") : '<option value="">등록된 과목이 없어요</option>';
     els.subject.value = state.subjectId;
-    const tasks = MyStudy.getTasksOf(state.subjectId);
+    const tasks = Songstudy.getTasksOf(state.subjectId);
     const selected = tasks.find((task) => task.id === state.taskId);
     if (!started && !selected) state = { ...state, taskId: "", taskTitle: "" };
     els.task.innerHTML = '<option value="">과목만 기록하기</option>' + tasks.map((task) => `<option value="${esc(task.id)}">${esc(task.title)}${task.done ? " (완료)" : ""}</option>`).join("") + (started && state.taskId && !selected ? `<option value="${esc(state.taskId)}">${esc(state.taskTitle || "삭제된 할 일")}</option>` : "");
@@ -257,11 +257,11 @@
   }
 
   els.subject.addEventListener("change", () => {
-    const subject = MyStudy.getSubject(els.subject.value);
+    const subject = Songstudy.getSubject(els.subject.value);
     changeSettings({ subjectId: subject?.id || "", subjectName: subject?.name || "", taskId: "", taskTitle: "" });
   });
   els.task.addEventListener("change", () => {
-    const task = MyStudy.getTasksOf(state.subjectId).find((item) => item.id === els.task.value);
+    const task = Songstudy.getTasksOf(state.subjectId).find((item) => item.id === els.task.value);
     changeSettings({ taskId: task?.id || "", taskTitle: task?.title || "" });
   });
   document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => changeSettings({ mode: button.dataset.mode })));
@@ -277,9 +277,9 @@
     let next;
     if (running) next = TimerModel.pause(state);
     else {
-      const subject = MyStudy.getSubject(state.subjectId);
+      const subject = Songstudy.getSubject(state.subjectId);
       if (!subject && state.startedAt === null) { renderControls(); return; }
-      next = TimerModel.start({ ...state, sessionId: state.sessionId || MyStudy.uid("session"), subjectName: state.subjectName || subject?.name || "" });
+      next = TimerModel.start({ ...state, sessionId: state.sessionId || Songstudy.uid("session"), subjectName: state.subjectName || subject?.name || "" });
     }
     if (saveState(next)) {
       els.announcement.textContent = running ? "타이머를 일시정지했어요." : "학습 시간을 측정하고 있어요.";
@@ -295,7 +295,7 @@
   window.addEventListener("storage", (event) => {
     if (!ready) return;
     if (event.key === STATE_KEY || event.key === null) { state = TimerModel.restore(readJSON(STATE_KEY, null)) || TimerModel.create(); renderControls(); }
-    if ([SESSION_KEY, MyStudy.KEYS.subjects, MyStudy.KEYS.tasks, null].includes(event.key)) { renderRecords(); renderControls(); }
+    if ([SESSION_KEY, Songstudy.KEYS.subjects, Songstudy.KEYS.tasks, null].includes(event.key)) { renderRecords(); renderControls(); }
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ready) { renderClock(); renderRecords(); } });
   setInterval(() => {
@@ -308,7 +308,7 @@
   async function init() {
     els.error.hidden = true; els.loading.hidden = false;
     try {
-      await MyStudy.init();
+      await Songstudy.init();
       state = TimerModel.restore(readJSON(STATE_KEY, null)) || TimerModel.create();
       if (state.sessionId && sessions().some((record) => record.id === state.sessionId)) state = TimerModel.create(state);
       ready = true;

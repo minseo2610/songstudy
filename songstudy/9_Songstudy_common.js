@@ -174,10 +174,10 @@ const MyUI = (() => {
   return { PAGES, icon, escapeHTML, toast, setAddr, enhanceDates, syncDate };
 })();
 
-const MyStudy = (() => {
+const Songstudy = (() => {
   const KEYS = {
-    subjects: "myStudy.subjects",
-    tasks: "myStudy.tasks",
+    subjects: "songstudy.subjects",
+    tasks: "songstudy.tasks",
   };
 
   const SEED_URL = new URL("9_Songstudy_data.json", document.currentScript.src).href;
