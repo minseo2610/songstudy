@@ -16,10 +16,10 @@
   let ready = false;
   let lastDay = "";
   const soundFiles = {
-    fire: "FIREBurn_Fireplace 3 (ID 2855)_BigSoundBank.com.mp3",
-    rain: "RAINConc_Summer rain on terrace (ID 1019)_BigSoundBank.com.mp3",
-    cafe: "AMBRest_Coffee shop at the capucins (ID 2561)_BigSoundBank.com.mp3",
-    "white-noise": "MACHFan_Ventilation 5 (ID 3598)_BigSoundBank.com.mp3",
+    fire: "9_Songstudy_fire.mp3",
+    rain: "9_Songstudy_rain.mp3",
+    cafe: "9_Songstudy_cafe.mp3",
+    "white-noise": "9_Songstudy_whitenoise.mp3",
   };
   const soundAudio = new Audio();
   soundAudio.loop = true;
