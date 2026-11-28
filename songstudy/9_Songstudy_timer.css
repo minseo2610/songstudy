@@ -7,8 +7,6 @@
 .timer-selection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); width: 100%; }
 .timer-selection .field { padding-left: var(--sp-2); }
 .timer-select { position: relative; display: block; margin-left: calc(-1 * var(--sp-2)); }
-.timer-select select { appearance: none; padding-right: var(--sp-8); text-overflow: ellipsis; }
-.timer-select::after { content: ""; position: absolute; width: 7px; height: 7px; right: var(--sp-4); top: 17px; border-bottom: 1.5px solid var(--text-sub); border-right: 1.5px solid var(--text-sub); transform: rotate(45deg); pointer-events: none; }
 .timer-mode { display: inline-flex; gap: var(--sp-1); padding: var(--sp-1); border: 1px solid var(--line); background: var(--pink-50); border-radius: var(--r-md); }
 .timer-mode button { min-height: 38px; padding: var(--sp-2) var(--sp-5); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-sub); font-size: var(--fs-sm); font-weight: 600; }
 .timer-mode button[aria-pressed="true"] { background: var(--pink-200); color: var(--text); }

@@ -274,6 +274,8 @@
     els.custom.value = state.durationSeconds / 60;
     els.settings.hidden = state.mode !== "focus";
     els.focusTitle.textContent = state.subjectId ? subjectFor(state).name : "과목 관리에서 과목을 먼저 추가해 주세요.";
+    MyUI.syncSelect(els.subject);
+    MyUI.syncSelect(els.task);
     renderClock();
   }
 

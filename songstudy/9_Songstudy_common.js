@@ -112,6 +112,105 @@ const MyUI = (() => {
     }[ch]));
   }
 
+  // 홈과 같은 목록 디자인을 사용하면서 기존 select의 값과 change 이벤트를 유지합니다.
+  const selectControls = new Map();
+
+  function closeSelect(select, restoreFocus = false) {
+    const control = selectControls.get(select);
+    if (!control) return;
+    control.menu.hidden = true;
+    control.trigger.setAttribute("aria-expanded", "false");
+    control.wrap.classList.remove("is-open");
+    if (restoreFocus && !control.trigger.disabled) control.trigger.focus({ preventScroll: true });
+  }
+
+  function focusSelectOption(select, value) {
+    const control = selectControls.get(select);
+    const options = Array.from(control.list.querySelectorAll("button:not(:disabled)"));
+    const target = options.find((option) => option.dataset.value === value) || options[0];
+    options.forEach((option) => { option.tabIndex = option === target ? 0 : -1; });
+    if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: "nearest" }); }
+  }
+
+  function syncSelect(select) {
+    const control = selectControls.get(select);
+    if (!control) return;
+    const options = Array.from(select.options);
+    control.trigger.disabled = select.disabled || !options.length;
+    control.trigger.title = select.title || "";
+    if (control.trigger.disabled) closeSelect(select);
+    control.value.textContent = select.selectedOptions[0]?.textContent || options[0]?.textContent || "";
+    const signature = JSON.stringify([options.map((option) => [option.value, option.textContent, option.disabled]), select.value]);
+    if (control.signature === signature) return;
+    control.signature = signature;
+    const focusedValue = control.list.contains(document.activeElement) ? document.activeElement.dataset.value : undefined;
+    control.list.innerHTML = options.map((option) => `<button class="site-select-option" type="button" role="option" data-value="${escapeHTML(option.value)}" aria-selected="${option.value === select.value}" tabindex="${option.value === select.value ? 0 : -1}"${option.disabled ? " disabled" : ""}>${escapeHTML(option.textContent)}</button>`).join("");
+    if (focusedValue !== undefined && !control.menu.hidden) focusSelectOption(select, focusedValue);
+  }
+
+  function openSelect(select) {
+    syncSelect(select);
+    const control = selectControls.get(select);
+    if (control.trigger.disabled) return;
+    selectControls.forEach((_, other) => { if (other !== select) closeSelect(other); });
+    const bounds = control.trigger.getBoundingClientRect();
+    const container = control.trigger.closest("dialog, .timer-paper");
+    const edge = container?.getBoundingClientRect();
+    const below = Math.min(innerHeight, edge?.bottom ?? innerHeight) - bounds.bottom - 16;
+    const above = bounds.top - Math.max(0, edge?.top ?? 0) - 16;
+    const placeAbove = below < 180 && above > below;
+    control.menu.classList.toggle("is-above", placeAbove);
+    control.list.style.maxHeight = `${Math.max(40, Math.min(280, (placeAbove ? above : below) - 26))}px`;
+    control.menu.hidden = false;
+    control.wrap.classList.add("is-open");
+    control.trigger.setAttribute("aria-expanded", "true");
+    focusSelectOption(select, select.value);
+  }
+
+  function enhanceSelect(select) {
+    if (selectControls.has(select)) return;
+    const id = select.id;
+    const label = select.getAttribute("aria-labelledby");
+    const wrap = document.createElement("div");
+    wrap.className = "site-select";
+    select.before(wrap);
+    wrap.append(select);
+    select.hidden = true;
+    select.tabIndex = -1;
+    wrap.insertAdjacentHTML("beforeend", `<button class="site-select-trigger" id="${id}Trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}Options"${label ? ` aria-labelledby="${label} ${id}Value"` : ` aria-label="${escapeHTML(select.getAttribute("aria-label") || "선택")}"`}><span id="${id}Value"></span><span class="site-select-chevron" aria-hidden="true"></span></button><div class="site-select-menu" hidden><div class="site-select-options" id="${id}Options" role="listbox"${label ? ` aria-labelledby="${label}"` : ' aria-label="선택 목록"'}></div></div>`);
+    const control = { wrap, trigger: wrap.querySelector(".site-select-trigger"), value: wrap.querySelector(`#${id}Value`), menu: wrap.querySelector(".site-select-menu"), list: wrap.querySelector(".site-select-options"), signature: "" };
+    selectControls.set(select, control);
+    control.trigger.addEventListener("click", () => control.menu.hidden ? openSelect(select) : closeSelect(select, true));
+    control.trigger.addEventListener("keydown", (event) => {
+      if (["ArrowDown", "ArrowUp"].includes(event.key)) { event.preventDefault(); openSelect(select); }
+    });
+    control.list.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-value]");
+      if (!option || option.disabled) return;
+      select.value = option.dataset.value;
+      closeSelect(select, true);
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    control.list.addEventListener("keydown", (event) => {
+      const options = Array.from(control.list.querySelectorAll("button:not(:disabled)"));
+      const index = options.indexOf(event.target.closest("[data-value]"));
+      const next = event.key === "ArrowDown" ? Math.min(index + 1, options.length - 1) : event.key === "ArrowUp" ? Math.max(0, index - 1) : event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : -1;
+      if (next >= 0) { event.preventDefault(); focusSelectOption(select, options[next].dataset.value); }
+    });
+    wrap.addEventListener("focusout", () => requestAnimationFrame(() => { if (!wrap.contains(document.activeElement)) closeSelect(select); }));
+    select.addEventListener("change", () => syncSelect(select));
+    select.form?.addEventListener("reset", () => setTimeout(() => syncSelect(select)));
+    syncSelect(select);
+  }
+
+  document.addEventListener("pointerdown", (event) => {
+    selectControls.forEach((control, select) => { if (!control.wrap.contains(event.target)) closeSelect(select); });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    selectControls.forEach((control, select) => { if (!control.menu.hidden) { event.preventDefault(); closeSelect(select, true); } });
+  });
+
   let toastEl;
   let toastTimer;
   let toastDuration = 0;
@@ -323,8 +422,9 @@ const MyUI = (() => {
   renderAddrBar();
   renderFooter();
   enhanceDates();
+  document.querySelectorAll("select[data-custom-select]").forEach(enhanceSelect);
 
-  return { PAGES, icon, escapeHTML, toast, setAddr, enhanceDates, syncDate };
+  return { PAGES, icon, escapeHTML, toast, setAddr, enhanceDates, syncDate, syncSelect };
 })();
 
 const Songstudy = (() => {

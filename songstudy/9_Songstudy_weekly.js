@@ -293,6 +293,7 @@
     els.formTitle.textContent = task ? "할 일 수정" : "할 일 추가";
     els.subject.innerHTML = subjects.map((subject) => `<option value="${esc(subject.id)}">${esc(subject.name)}</option>`).join("");
     els.subject.value = task?.subjectId || (state.subjectId !== "all" ? state.subjectId : subjects[0].id);
+    MyUI.syncSelect(els.subject);
     els.taskTitle.value = task?.title || "";
     els.due.value = task ? task.dueDate : date;
     els.customDue.value = els.due.value;

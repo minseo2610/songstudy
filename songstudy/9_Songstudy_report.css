@@ -70,7 +70,7 @@
 }
 .report-date-label .input {
   width: 156px;
-  min-height: 36px;
+  min-height: 44px;
   padding: var(--sp-1) var(--sp-2);
   font-size: var(--fs-xs);
 }
@@ -91,35 +91,8 @@
   position: relative;
 }
 .report-date-label .report-picker-input {
-  padding-right: 42px;
+  padding-right: 48px;
   cursor: pointer;
-}
-.report-picker-toggle {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  width: 30px;
-  height: 30px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-sm);
-  color: #000;
-  background: transparent;
-  cursor: pointer;
-}
-.report-picker-icon {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
-.report-picker-toggle:focus-visible {
-  background: transparent;
-  outline: 2px solid var(--pink-500);
-  outline-offset: 1px;
 }
 .report-picker-popover {
   position: absolute;

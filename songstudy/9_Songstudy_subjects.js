@@ -374,6 +374,7 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   els.sort.value = localStorage.getItem(SORT_KEY) || "exam";
+  MyUI.syncSelect(els.sort);
   bindEvents();
   try {
     await Songstudy.init();

@@ -86,14 +86,9 @@
 .undated-list .task-open { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); }
 .undated-empty { color: var(--text-sub); font-size: var(--fs-xs); }
 .planner-select { display: block; position: relative; }
-.planner-select select { appearance: none; padding-right: var(--sp-8); }
-.planner-select::after { content: ""; width: 7px; height: 7px; position: absolute; right: var(--sp-4); top: 17px; border-right: 1.5px solid var(--text-sub); border-bottom: 1.5px solid var(--text-sub); transform: rotate(45deg); pointer-events: none; }
 #taskError:empty { display: none; }
 .date-picker-enhanced { position: relative; }
-.date-picker-input { padding-right: 42px; cursor: pointer; }
-.date-picker-toggle { position: absolute; top: 50%; right: 8px; width: 30px; height: 30px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--r-sm); color: var(--pink-700); background: var(--pink-100); font-size: 0; line-height: 1; cursor: pointer; }
-.date-picker-toggle::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
-.date-picker-toggle:hover, .date-picker-toggle:focus-visible { background: var(--pink-200); outline: 2px solid var(--pink-500); outline-offset: 1px; }
+.date-picker-input { padding-right: 48px; cursor: pointer; }
 .date-picker-popover { position: absolute; z-index: 5; top: calc(100% + var(--sp-2)); left: 0; width: min(100%, 300px); padding: var(--sp-4); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-pop); }
 .date-picker-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); color: var(--text); }
 .date-picker-head strong { font-size: var(--fs-sm); }

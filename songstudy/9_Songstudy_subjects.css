@@ -3,7 +3,7 @@
 .toolbar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 
 .toolbar .field { flex-direction: row; align-items: center; gap: var(--sp-2); white-space: nowrap; }
-.toolbar .select { min-width: 170px; }
+.toolbar .site-select { min-width: 190px; }
 .page-head { align-items: center; }
 
 .subjects-layout { display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: flex-start; }
