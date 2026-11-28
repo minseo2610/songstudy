@@ -269,6 +269,85 @@ a:hover { color: var(--text); text-decoration-thickness: 2px; }
   color: var(--text-sub);
   font-size: var(--fs-xs);
 }
+/* 각 페이지에서 공통으로 사용하는 풋터. */
+.site-footer--full {
+  display: block;
+  max-width: none;
+  margin: var(--sp-8) 0 0;
+  padding: 0 var(--sp-6);
+  background: var(--bg);
+}
+.site-footer--full .footer-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.site-footer--full .footer-main {
+  display: grid;
+  grid-template-columns: 132px minmax(220px, 1.35fr) minmax(200px, 1.05fr) minmax(170px, .85fr);
+  align-items: start;
+  gap: var(--sp-8);
+  padding: var(--sp-6) 0 var(--sp-5);
+}
+.site-footer--full a {
+  color: var(--text-sub);
+  text-decoration: none;
+}
+.site-footer--full a:hover {
+  color: var(--pink-strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-footer--full .footer-brand {
+  display: inline-block;
+}
+.site-footer--full .footer-brand img { width: 132px; height: auto; }
+.site-footer--full .footer-about {
+  display: flex;
+  align-items: flex-end;
+  height: calc(132px * 255 / 640);
+}
+.site-footer--full .footer-tagline {
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+.site-footer--full .footer-description { line-height: 1.65; }
+.site-footer--full .footer-heading {
+  margin: 0 0 var(--sp-2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.site-footer--full .footer-members { margin-bottom: var(--sp-1); }
+.site-footer--full .footer-contact a { overflow-wrap: anywhere; }
+.site-footer--full .footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+}
+.site-footer--full .footer-top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+@media (max-width: 900px) {
+  .site-footer--full .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+  }
+}
+@media (max-width: 860px) {
+  .site-footer--full { padding: 0 var(--sp-3); }
+}
+@media (max-width: 540px) {
+  .site-footer--full .footer-main { grid-template-columns: minmax(0, 1fr); }
+  .site-footer--full .footer-about { display: block; height: auto; }
+}
 .link-btn {
   padding: 0; border: 0; background: none;
   color: var(--text-sub); font-size: inherit;

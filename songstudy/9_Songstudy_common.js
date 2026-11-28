@@ -71,7 +71,35 @@ const MyUI = (() => {
   function renderFooter() {
     const footer = document.querySelector("[data-footer]");
     if (!footer) return;
-    footer.insertAdjacentHTML("afterbegin", "<p>Songtudy · 웹프로그래밍 기말 프로젝트 · 김규린 김민서 이예랑</p>");
+    // 각 페이지에 같은 서비스 소개와 팀 정보를 표시합니다.
+    if (footer.dataset.footer !== "full") {
+      footer.insertAdjacentHTML("afterbegin", "<p>Songtudy · 웹프로그래밍 기말 프로젝트 · 김규린 김민서 이예랑</p>");
+      return;
+    }
+    footer.innerHTML = `
+      <div class="footer-inner">
+        <div class="footer-main">
+          <a class="footer-brand" href="${PAGES[0].href}" aria-label="Songtudy 홈">
+            <img src="../images/9_Songstudy_logo.png" alt="Songtudy" width="640" height="255" loading="lazy">
+          </a>
+          <div class="footer-about">
+            <p class="footer-description">과목별 일정과 공부 기록을 함께 관리하는<br>대학생을 위한 학습 플래너입니다.</p>
+          </div>
+          <div class="footer-team">
+            <h2 class="footer-heading">Team Songtudy</h2>
+            <p class="footer-members">김규린 · 김민서 · 이예랑</p>
+            <p class="footer-description">숙명여자대학교<br>웹프로그래밍 기말 프로젝트</p>
+          </div>
+          <div class="footer-contact">
+            <h2 class="footer-heading">문의하기</h2>
+            <a href="mailto:songtudy@gmail.com">songtudy@gmail.com</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© ${new Date().getFullYear()} Songtudy</p>
+          <a class="footer-top" href="#">맨 위로</a>
+        </div>
+      </div>`;
   }
 
   function setAddr(text) {

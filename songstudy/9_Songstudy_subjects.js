@@ -7,7 +7,6 @@ const els = {
   empty: document.querySelector("#emptyState"),
   examList: document.querySelector("#examList"),
   sort: document.querySelector("#sortSelect"),
-  resetBtn: document.querySelector("#resetBtn"),
   modal: document.querySelector("#subjectModal"),
   form: document.querySelector("#subjectForm"),
   modalTitle: document.querySelector("#modalTitle"),
@@ -308,19 +307,6 @@ function askDeleteSubject(subjectId) {
   });
 }
 
-function askReset() {
-  openConfirm({
-    title: "예시 데이터로 되돌릴까요?",
-    text: "지금까지 입력한 과목과 할 일이 모두 지워지고 예시 데이터로 바뀌어요.",
-    okLabel: "초기화하기",
-    onOk: async () => {
-      await Songstudy.reset();
-      render();
-      MyUI.toast("예시 데이터로 초기화했어요.");
-    },
-  });
-}
-
 function bindEvents() {
 
   document.querySelectorAll('[data-action="add"]').forEach((btn) => {
@@ -380,7 +366,6 @@ function bindEvents() {
     });
   });
 
-  els.resetBtn.addEventListener("click", askReset);
 
   window.addEventListener("storage", (e) => {
     if (e.key === Songstudy.KEYS.subjects || e.key === Songstudy.KEYS.tasks) render();
