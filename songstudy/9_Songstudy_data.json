@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "month": "2026-11",
   "subjects": [
-    { "id": "subject-math1", "name": "공학수학1", "color": "#e8b23a", "memo": "", "exams": [] },
-    { "id": "subject-programming", "name": "프로그래밍방법론", "color": "#a58bd6", "memo": "", "exams": [] },
-    { "id": "subject-web", "name": "웹프로그래밍", "color": "#e5508c", "memo": "", "exams": [] },
-    { "id": "subject-ai", "name": "인공지능입문", "color": "#5fb89a", "memo": "", "exams": [] },
-    { "id": "subject-database", "name": "데이터베이스", "color": "#5ba7d9", "memo": "", "exams": [] }
+    { "id": "subject-math1", "name": "공학수학1", "color": "#e8b23a", "memo": "", "exams": [{"id": "exam-math1-final", "name": "기말고사", "date": "2026-12-14"}] },
+    { "id": "subject-programming", "name": "프로그래밍방법론", "color": "#a58bd6", "memo": "", "exams": [{"id": "exam-programming-final", "name": "기말고사", "date": "2026-12-15"}] },
+    { "id": "subject-web", "name": "웹프로그래밍", "color": "#e5508c", "memo": "", "exams": [{"id": "exam-web-final", "name": "기말고사", "date": "2026-12-16"}] },
+    { "id": "subject-ai", "name": "인공지능입문", "color": "#5fb89a", "memo": "", "exams": [{"id": "exam-ai-quiz", "name": "쪽지시험", "date": "2026-12-03"}, {"id": "exam-ai-final", "name": "기말고사", "date": "2026-12-17"}] },
+    { "id": "subject-database", "name": "데이터베이스", "color": "#5ba7d9", "memo": "", "exams": [{"id": "exam-database-final", "name": "기말고사", "date": "2026-12-18"}] }
   ],
   "tasks": [
     { "id": "task-math1-assignment-3", "subjectId": "subject-math1", "category": "assignment", "title": "과제3", "dueDate": "2026-11-18", "done": false },

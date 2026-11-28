@@ -180,7 +180,7 @@ function addExamRow(exam = { name: "", date: "" }) {
       <label class="form-row-label" for="examDate${n}">시험일 <span class="req" aria-hidden="true">*</span></label>
       <div class="form-row-field">
         <div class="date-row">
-          <input class="input" type="date" id="examDate${n}" name="examDate" data-placeholder="시험일을 선택해 주세요">
+          <input class="input" type="date" id="examDate${n}" name="examDate" data-cal-label="시험일" data-placeholder="시험일을 선택해 주세요">
           <label class="check-inline">
             <span class="check"><input type="checkbox" name="examTbd" ${tbd ? "checked" : ""}><span class="box">${icon("check")}</span></span>
             날짜 미정

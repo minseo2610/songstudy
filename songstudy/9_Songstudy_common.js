@@ -166,7 +166,131 @@ const MyUI = (() => {
 
   function syncDate(input) {
     input.parentElement.classList.toggle("is-empty", !input.value);
+    const toggle = input.parentElement.querySelector(".cal-toggle");
+    if (toggle) toggle.disabled = input.disabled;
+    if (input.disabled && openCal?.input === input) closeCalendar();
   }
+
+  let openCal = null;
+
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function renderCalendar(cal) {
+    const year = cal.month.getFullYear();
+    const month = cal.month.getMonth();
+    cal.title.textContent = `${year}년 ${month + 1}월`;
+    const first = new Date(year, month, 1);
+    const today = dateKey(new Date());
+    cal.grid.innerHTML = Array.from({ length: 42 }, (_, i) => {
+      const d = new Date(year, month, 1 - first.getDay() + i);
+      const key = dateKey(d);
+      const selected = key === cal.input.value;
+      const cls = ["cal-day", d.getMonth() !== month && "is-other", key === today && "is-today", selected && "is-selected"].filter(Boolean).join(" ");
+      return `<button class="${cls}" type="button" data-day="${key}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일"${selected ? ' aria-pressed="true"' : ""}>${d.getDate()}</button>`;
+    }).join("");
+  }
+
+  function closeCalendar() {
+    if (!openCal) return;
+    openCal.pop.hidden = true;
+    openCal.toggle.setAttribute("aria-expanded", "false");
+    openCal = null;
+  }
+
+  function openCalendar(cal) {
+    if (cal.input.disabled) return;
+    closeCalendar();
+    const base = cal.input.value ? new Date(`${cal.input.value}T00:00`) : new Date();
+    cal.month = new Date(base.getFullYear(), base.getMonth(), 1);
+    renderCalendar(cal);
+    cal.pop.hidden = false;
+    cal.toggle.setAttribute("aria-expanded", "true");
+    openCal = cal;
+    placeCalendar(cal);
+  }
+
+  function placeCalendar(cal) {
+    const r = cal.input.getBoundingClientRect();
+    const { offsetWidth: w, offsetHeight: h } = cal.pop;
+    const fitsBelow = window.innerHeight - r.bottom >= h + 12;
+    const top = fitsBelow || r.top < h + 12 ? r.bottom + 6 : r.top - h - 6;
+    const left = Math.min(r.left, window.innerWidth - w - 8);
+    cal.pop.style.top = `${Math.max(8, top)}px`;
+    cal.pop.style.left = `${Math.max(8, left)}px`;
+  }
+
+  function pickDate(cal, key) {
+    cal.input.value = key;
+    cal.input.dispatchEvent(new Event("input", { bubbles: true }));
+    cal.input.dispatchEvent(new Event("change", { bubbles: true }));
+    closeCalendar();
+    cal.input.focus();
+  }
+
+  function attachCalendar(input, wrap) {
+    const label = input.dataset.calLabel || "날짜";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "cal-toggle";
+    toggle.setAttribute("aria-label", `${label} 달력 열기`);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.innerHTML = icon("calendar");
+    const pop = document.createElement("div");
+    pop.className = "cal-pop";
+    pop.hidden = true;
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", `${label} 선택`);
+    pop.innerHTML = `
+      <div class="cal-head">
+        <button class="cal-shift is-prev" type="button" data-shift="-1" aria-label="이전 달">${icon("chevron-right")}</button>
+        <strong class="cal-title"></strong>
+        <button class="cal-shift" type="button" data-shift="1" aria-label="다음 달">${icon("chevron-right")}</button>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">${["일", "월", "화", "수", "목", "금", "토"].map((d) => `<span>${d}</span>`).join("")}</div>
+      <div class="cal-grid"></div>
+      <button class="cal-today" type="button" data-today>오늘 선택</button>`;
+    wrap.append(toggle, pop);
+    const cal = { input, toggle, pop, title: pop.querySelector(".cal-title"), grid: pop.querySelector(".cal-grid"), month: new Date() };
+    if (input.id) toggle.setAttribute("aria-controls", (pop.id = `${input.id}Cal`));
+
+    toggle.addEventListener("click", () => (openCal === cal ? closeCalendar() : openCalendar(cal)));
+    input.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (openCal !== cal) openCalendar(cal);
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openCalendar(cal);
+      }
+    });
+    pop.addEventListener("click", (e) => {
+      const shift = e.target.closest("[data-shift]");
+      if (shift) {
+        cal.month = new Date(cal.month.getFullYear(), cal.month.getMonth() + Number(shift.dataset.shift), 1);
+        renderCalendar(cal);
+        return;
+      }
+      const day = e.target.closest("[data-day]");
+      if (day) return pickDate(cal, day.dataset.day);
+      if (e.target.closest("[data-today]")) pickDate(cal, dateKey(new Date()));
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (openCal && !openCal.input.parentElement.contains(e.target)) closeCalendar();
+  });
+  window.addEventListener("resize", () => openCal && placeCalendar(openCal));
+  document.addEventListener("scroll", () => openCal && placeCalendar(openCal), true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !openCal) return;
+    e.preventDefault();
+    const { toggle } = openCal;
+    closeCalendar();
+    toggle.focus();
+  }, true);
 
   function enhanceDate(input) {
     if (input.dataset.enhanced) return;
@@ -175,21 +299,23 @@ const MyUI = (() => {
     wrap.className = "date-input";
     input.before(wrap);
     wrap.append(input);
-    const ph = document.createElement("span");
-    ph.className = "date-ph";
-    ph.setAttribute("aria-hidden", "true");
-    ph.textContent = input.dataset.placeholder;
-    wrap.append(ph);
+    if (input.dataset.placeholder) {
+      const ph = document.createElement("span");
+      ph.className = "date-ph";
+      ph.setAttribute("aria-hidden", "true");
+      ph.textContent = input.dataset.placeholder;
+      wrap.append(ph);
+    } else {
+      wrap.classList.add("no-ph");
+    }
+    attachCalendar(input, wrap);
     ["input", "change"].forEach((type) => input.addEventListener(type, () => syncDate(input)));
     input.form?.addEventListener("reset", () => setTimeout(() => syncDate(input)));
-    input.addEventListener("click", () => {
-      try { input.showPicker(); } catch (err) {}
-    });
     syncDate(input);
   }
 
   function enhanceDates(root = document) {
-    root.querySelectorAll('input[type="date"][data-placeholder]').forEach(enhanceDate);
+    root.querySelectorAll('input[type="date"]').forEach(enhanceDate);
   }
 
   injectSprite();
